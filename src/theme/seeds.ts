@@ -88,20 +88,20 @@ export const createCoherentAccentRoles = (seed: string) => {
  * one flat gray, which is what gives iOS lists and cards their depth.
  */
 export const IOS_DARK = {
-  background: '#000000',
-  grouped: '#1C1C1E',
-  raised: '#2C2C2E',
-  fill: '#3A3A3C',
+  background: '#141414',
+  grouped: '#1F1F1F',
+  raised: '#2B2B2B',
+  fill: '#333333',
   label: '#FFFFFF',
   secondaryLabel: '#A1A1A6',
-  separator: '#38383A',
+  separator: '#333333',
   chevron: '#636366',
 } as const;
 
 export const LEGACY_NEUTRAL_SURFACE_ROLES = {
   surface: IOS_DARK.grouped,
-  surfaceDim: '#0B0B0C',
-  surfaceContainerLowest: '#101012',
+  surfaceDim: '#0F0F0F',
+  surfaceContainerLowest: '#101010',
   surfaceContainerLow: IOS_DARK.grouped,
   surfaceContainer: IOS_DARK.grouped,
   surfaceContainerHigh: IOS_DARK.raised,
@@ -120,6 +120,7 @@ export const LEGACY_NEUTRAL_SURFACE_ROLES = {
  */
 export const M3_SEEDS: SeedOption[] = [
   {name: 'White', color: DEFAULT_SEED},
+  {name: 'Netflix Red', color: '#E50914'},
   {name: 'Tomato', color: '#FF6347'},
   {name: 'Gray', color: '#9E9E9E'},
   {name: 'Blue', color: '#2196F3'},

@@ -1,5 +1,7 @@
 import {useState, type FormEvent} from 'react';
 import {supabase} from '../lib/supabase';
+import {signInWithProvider, signInWithTelegram, TELEGRAM_LOGIN_URL, type SocialProvider} from '../lib/social';
+import {SocialIcon} from '../components/Icons';
 
 export default function Login() {
   const [mode, setMode] = useState<'in' | 'up' | 'forgot'>('in');
@@ -8,6 +10,13 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+
+  const social = async (k: SocialProvider | 'telegram') => {
+    setError(''); setNote('');
+    try {
+      if (k === 'telegram') signInWithTelegram(); else await signInWithProvider(k);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Sign-in failed'); }
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,9 +44,9 @@ export default function Login() {
   return (
     <div className="login">
       <form className="card" onSubmit={submit}>
-        <img className="logo" src="/logo.png" alt="" />
+        <div className="wordmark">CINE<b>HUB</b></div>
         <h1>{mode === 'in' ? 'Welcome back' : mode === 'up' ? 'Create account' : 'Reset password'}</h1>
-        <div className="sub">{mode === 'forgot' ? 'We will email you a reset link' : 'Sign in to continue to CineHub'}</div>
+        <div className="sub">{mode === 'forgot' ? 'We will email you a reset link' : 'Unlimited movies, shows & more'}</div>
         <input className="field" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} autoFocus required />
         {mode !== 'forgot' && (
           <input className="field" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
@@ -47,6 +56,18 @@ export default function Login() {
         <button className="btn accent press" disabled={busy}>
           {busy ? 'Please wait…' : mode === 'in' ? 'Sign In' : mode === 'up' ? 'Sign Up' : 'Send link'}
         </button>
+        {mode !== 'forgot' && (
+          <>
+            <div className="or"><span>or continue with</span></div>
+            <div className="social">
+              {(['google', 'discord', 'facebook', ...(TELEGRAM_LOGIN_URL ? ['telegram'] : [])] as Array<SocialProvider | 'telegram'>).map(k => (
+                <button key={k} type="button" className={`sbtn ${k} press`} onClick={() => social(k)} title={`Continue with ${k}`}>
+                  <SocialIcon name={k} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 18}}>
           {mode === 'in' ? (
             <>

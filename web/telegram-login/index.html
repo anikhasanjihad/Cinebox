@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CineHub · Telegram sign-in</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-family:system-ui,sans-serif}
+  .card{text-align:center;padding:36px 28px;max-width:360px}
+  h1{font-size:28px;letter-spacing:6px;margin:0 0 6px}h1 b{color:#e50914}
+  p{color:#aaa;font-size:14px;margin:0 0 24px}#msg{margin-top:18px;color:#ff6b73;font-size:13px}
+</style></head><body><div class="card">
+<h1>CINE<b>HUB</b></h1><p>Sign in with Telegram to continue</p>
+<div id="w"></div><div id="msg"></div></div>
+<script>
+// ===== EDIT THESE 3 LINES =====
+const BOT_USERNAME = 'YOUR_BOT_USERNAME';                       // without @
+const FUNCTION_URL = 'https://brggwbhrdxozibqesbpu.supabase.co/functions/v1/telegram-auth';
+const ALLOWED_REDIRECT_PREFIXES = ['com.cinehub://', 'cinehubapp://', 'tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost', 'http://localhost'];
+// ==============================
+const redirect = new URLSearchParams(location.search).get('redirect') || '';
+const ok = ALLOWED_REDIRECT_PREFIXES.some(p => redirect.startsWith(p));
+const msg = t => document.getElementById('msg').textContent = t;
+window.onTelegramAuth = async user => {
+  if (!ok) return msg('Invalid redirect.');
+  msg('Signing you in…');
+  try {
+    const r = await fetch(FUNCTION_URL, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(user)});
+    const j = await r.json();
+    if (!j.token_hash) throw new Error(j.error || 'Failed');
+    const sep = redirect.includes('?') ? '&' : '?';
+    location.href = redirect + sep + 'tg_token_hash=' + encodeURIComponent(j.token_hash);
+  } catch (e) { msg(String(e.message || e)); }
+};
+if (!ok) msg('Open this page from the CineHub app.');
+const s = document.createElement('script');
+s.src = 'https://telegram.org/js/telegram-widget.js?22';
+s.async = true;
+s.setAttribute('data-telegram-login', BOT_USERNAME);
+s.setAttribute('data-size', 'large');
+s.setAttribute('data-radius', '12');
+s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+s.setAttribute('data-request-access', 'write');
+document.getElementById('w').appendChild(s);
+</script></body></html>

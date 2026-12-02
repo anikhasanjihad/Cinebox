@@ -43,7 +43,7 @@ const Shell = () => {
       {watching ? (
         <Outlet />
       ) : (
-        <div className="shell">
+        <div className={`shell${loc.pathname === '/' ? ' home' : ''}`}>
           <Sidebar />
           <main className="main" key={loc.pathname}><Outlet /></main>
         </div>

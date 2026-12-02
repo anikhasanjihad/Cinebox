@@ -4,6 +4,7 @@ import type {AuthError, Session, User} from '@supabase/supabase-js';
 import {supabase, SUPABASE_URL, CineHubProfile} from '../supabase';
 import {mainStorage} from '../storage/StorageService';
 import useLocalAvatar from '../localAvatar';
+import {listenForAuthLinks} from '../socialAuth';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -178,6 +179,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
         supabase.auth.stopAutoRefresh();
       }
     };
+    listenForAuthLinks();
     handleAppState(AppState.currentState);
     AppState.addEventListener('change', handleAppState);
   },
