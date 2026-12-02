@@ -1,33 +1,83 @@
-import {useRef, type ReactNode} from 'react';
-import {NavLink} from 'react-router-dom';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {NavLink, useLocation, useNavigate} from 'react-router-dom';
+import {supabase} from '../lib/supabase';
+import {useAuth} from '../store/auth';
+import {removeLocalAvatar, setLocalAvatarFromFile, useLocalAvatar} from '../lib/avatar';
 import type {Post, Provider} from '../provider/types';
-import {IconDownload, IconHome, IconLibrary, IconLive, IconSearch, IconSettings} from './Icons';
+import {IconSearch, IconSettings} from './Icons';
 import {useSettings} from '../lib/settings';
 
+const ProfileMenu = () => {
+  const {session} = useAuth();
+  const nav = useNavigate();
+  const uid = session?.user.id;
+  const local = useLocalAvatar(uid);
+  const meta = (session?.user.user_metadata ?? {}) as Record<string, string | undefined>;
+  const name = meta.display_name || meta.full_name || meta.name || session?.user.email || '?';
+  const pic = local || meta.avatar_url || meta.picture || null;
+  const [open, setOpen] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener('mousedown', away);
+    return () => window.removeEventListener('mousedown', away);
+  }, []);
+  const onFile = async (f?: File) => {
+    if (!f || !uid) return;
+    try { await setLocalAvatarFromFile(uid, f); } catch { alert('Could not use that image.'); }
+    setOpen(false);
+  };
+  return (
+    <div className="pmenu" ref={box}>
+      <button className="avatar press" onClick={() => setOpen(o => !o)} title="Profile">
+        {pic ? <img src={pic} alt="" /> : <span>{name.trim().charAt(0).toUpperCase()}</span>}
+      </button>
+      {open && (
+        <div className="pmenu-pop">
+          <div className="pmenu-head">
+            <div className="avatar big">{pic ? <img src={pic} alt="" /> : <span>{name.trim().charAt(0).toUpperCase()}</span>}</div>
+            <div className="pmenu-name">{name}</div>
+            <div className="muted pmenu-mail">{session?.user.email}</div>
+          </div>
+          <button onClick={() => file.current?.click()}>Change photo <small>saved on this PC</small></button>
+          {local && uid && <button onClick={() => { removeLocalAvatar(uid); setOpen(false); }}>Remove photo</button>}
+          <button onClick={() => { setOpen(false); nav('/settings'); }}>Settings</button>
+          <button className="danger" onClick={() => { if (confirm('Sign out?')) void supabase.auth.signOut(); }}>Sign out</button>
+          <input ref={file} type="file" accept="image/*" hidden onChange={e => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Netflix-style top navigation: transparent over the hero, solid once you scroll. */
 export const Sidebar = () => {
   const st = useSettings();
-  const items: Array<[string, string, ReactNode]> = [
-    ['/', 'Home', <IconHome />],
-    ['/search', 'Search', <IconSearch />],
-    ['/live', 'Live TV', <IconLive />],
-    ['/library', 'Library', <IconLibrary />],
-  ];
-  if (!st.hideDownloads) items.push(['/downloads', 'Downloads', <IconDownload />]);
-  const cls = ({isActive}: {isActive: boolean}) => `navlink press${isActive ? ' active' : ''}${st.sidebarLabels ? '' : ' nolabel'}`;
+  const [solid, setSolid] = useState(false);
+  const loc = useLocation();
+  useEffect(() => {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    const on = () => setSolid(main.scrollTop > 24);
+    on();
+    main.addEventListener('scroll', on, {passive: true});
+    return () => main.removeEventListener('scroll', on);
+  }, [loc.pathname]);
+  const items: Array<[string, string]> = [['/', 'Home'], ['/search', 'Search'], ['/live', 'Live TV'], ['/library', 'My List']];
+  if (!st.hideDownloads) items.push(['/downloads', 'Downloads']);
   return (
-    <nav className="sidebar">
-      <img className="brand" src="/logo.png" alt="CineHub" />
-      {items.map(([to, label, icon]) => (
-        <NavLink key={to} to={to} end={to === '/'} className={cls} title={label}>
-          {icon}
-          {label}
-        </NavLink>
-      ))}
+    <nav className={`sidebar${solid ? ' solid' : ''}`}>
+      <div className="wordmark nav">CINE<b>HUB</b></div>
+      <div className="navlinks">
+        {items.map(([to, label]) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({isActive}) => `navlink${isActive ? ' active' : ''}`}>{label}</NavLink>
+        ))}
+      </div>
       <div className="spacer" />
-      <NavLink to="/settings" className={cls} title="Settings">
-        <IconSettings />
-        Settings
-      </NavLink>
+      <NavLink to="/search" className="navicon press" title="Search"><IconSearch /></NavLink>
+      <NavLink to="/settings" className="navicon press" title="Settings"><IconSettings /></NavLink>
+      <ProfileMenu />
     </nav>
   );
 };

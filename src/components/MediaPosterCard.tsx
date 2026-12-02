@@ -138,7 +138,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
     const [isFocused, setIsFocused] = React.useState(false);
     const activeAspectRatio = parseAspectRatio(aspectRatio, 2 / 3);
     const activeBorderRadius =
-      typeof borderRadius === 'number' && borderRadius >= 0 ? borderRadius : 18;
+      typeof borderRadius === 'number' && borderRadius >= 0 ? borderRadius : 6;
     const activeTag = cornerTag || tag;
     const focusBorderColor = useTVFocusBorderColor();
 

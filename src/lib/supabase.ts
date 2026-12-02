@@ -34,6 +34,10 @@ export interface CineHubProfile {
   email: string | null;
   display_name: string | null;
   avatar_color: string;
+  /** picture handed over by Google / Discord / Facebook at sign-in (optional) */
+  avatar_url?: string | null;
+  auth_provider?: string | null;
+  bio?: string | null;
   role: CineHubRole;
   created_at: string;
 }

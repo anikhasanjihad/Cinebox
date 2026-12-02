@@ -3,6 +3,8 @@ import {AppState} from 'react-native';
 import type {AuthError, Session, User} from '@supabase/supabase-js';
 import {supabase, SUPABASE_URL, CineHubProfile} from '../supabase';
 import {mainStorage} from '../storage/StorageService';
+import useLocalAvatar from '../localAvatar';
+import {listenForAuthLinks} from '../socialAuth';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -33,7 +35,7 @@ interface AuthState {
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (
-    patch: Partial<Pick<CineHubProfile, 'display_name' | 'avatar_color'>>,
+    patch: Partial<Pick<CineHubProfile, 'display_name' | 'avatar_color' | 'bio'>>,
   ) => Promise<void>;
 }
 
@@ -177,6 +179,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
         supabase.auth.stopAutoRefresh();
       }
     };
+    listenForAuthLinks();
     handleAppState(AppState.currentState);
     AppState.addEventListener('change', handleAppState);
   },
@@ -242,6 +245,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     await supabase.auth.signOut();
+    void useLocalAvatar.getState().load(null);
     set({session: null, user: null, profile: null, isAdmin: false, status: 'signedOut'});
   },
 
@@ -260,6 +264,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
     }
     const profile = data as CineHubProfile;
     set({profile, isAdmin: profile.role === 'admin'});
+    void useLocalAvatar.getState().load(uid);
   },
 
   updateProfile: async patch => {
