@@ -1,6 +1,7 @@
 import React, {useCallback, useState} from 'react';
 import {
   BackHandler,
+  Image,
   Linking,
   ScrollView,
   Text,
@@ -19,6 +20,8 @@ import useAuthStore from '../../lib/zustand/authStore';
 import {showAppDialog} from '../../lib/zustand/appDialogStore';
 import {clearManagedServers} from '../../lib/services/serverSync';
 import {socialLinks} from '../../lib/constants';
+import useLocalAvatar from '../../lib/localAvatar';
+import LinearGradient from 'react-native-linear-gradient';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Profile'>;
 
@@ -29,25 +32,56 @@ export const Avatar = ({
   name,
   color,
   size = 64,
+  uri,
 }: {
   name?: string | null;
   color?: string | null;
   size?: number;
-}) => (
-  <View
-    style={{
-      width: size,
-      height: size,
-      borderRadius: size * 0.22,
-      backgroundColor: color || RED,
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}>
-    <Text style={{color: '#fff', fontSize: size * 0.46, fontWeight: '800'}}>
-      {(name || '?').trim().charAt(0).toUpperCase() || '?'}
-    </Text>
-  </View>
-);
+  /** local file or remote picture; falls back to the coloured letter */
+  uri?: string | null;
+}) => {
+  const [failed, setFailed] = useState(false);
+  const radius = size * 0.22;
+  if (uri && !failed) {
+    return (
+      <Image
+        source={{uri}}
+        onError={() => setFailed(true)}
+        style={{width: size, height: size, borderRadius: radius, backgroundColor: '#222'}}
+      />
+    );
+  }
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        backgroundColor: color || RED,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Text style={{color: '#fff', fontSize: size * 0.46, fontWeight: '800'}}>
+        {(name || '?').trim().charAt(0).toUpperCase() || '?'}
+      </Text>
+    </View>
+  );
+};
+
+/** Avatar of the signed-in user: local photo > social picture > letter. */
+export const MyAvatar = ({size = 40}: {size?: number}) => {
+  const profile = useAuthStore(st => st.profile);
+  const user = useAuthStore(st => st.user);
+  const localUri = useLocalAvatar(st => st.uri);
+  return (
+    <Avatar
+      name={profile?.display_name || user?.email}
+      color={profile?.avatar_color}
+      uri={localUri || profile?.avatar_url}
+      size={size}
+    />
+  );
+};
 
 const Profile = ({navigation}: Props) => {
   const colors = useM3Colors();
@@ -59,6 +93,9 @@ const Profile = ({navigation}: Props) => {
 
   const [name, setName] = useState(profile?.display_name ?? '');
   const [saving, setSaving] = useState(false);
+  const localUri = useLocalAvatar(st => st.uri);
+  const pickPhoto = useLocalAvatar(st => st.pick);
+  const removePhoto = useLocalAvatar(st => st.remove);
 
   useFocusEffect(
     useCallback(() => {
@@ -85,6 +122,26 @@ const Profile = ({navigation}: Props) => {
       ToastAndroid.show(e instanceof Error ? e.message : 'Could not save', ToastAndroid.LONG);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const changePhoto = async () => {
+    if (!user?.id) {
+      return;
+    }
+    try {
+      const ok = await pickPhoto(user.id);
+      if (ok) {
+        ToastAndroid.show('Photo saved on this device', ToastAndroid.SHORT);
+      }
+    } catch {
+      ToastAndroid.show('Could not use that photo', ToastAndroid.SHORT);
+    }
+  };
+
+  const deletePhoto = async () => {
+    if (user?.id) {
+      await removePhoto(user.id);
     }
   };
 
@@ -146,36 +203,80 @@ const Profile = ({navigation}: Props) => {
         contentContainerStyle={{padding: 20, paddingBottom: 60}}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 22}}>
+        <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 14}}>
           <TVFocusable onPress={() => navigation.goBack()} borderRadius={22} style={{padding: 8, marginRight: 8}}>
             <MaterialIcons name="arrow-back" size={26} color={colors.onBackground} />
           </TVFocusable>
-          <Text style={{color: colors.onBackground, fontSize: 24, fontWeight: '800'}}>Profile</Text>
+          <Text style={{color: colors.onBackground, fontSize: 22, fontWeight: '800'}}>Manage profile</Text>
         </View>
 
-        <View style={{alignItems: 'center', marginBottom: 24}}>
-          <Avatar name={profile?.display_name || user?.email} color={color} size={92} />
-          <Text style={{color: colors.onBackground, fontSize: 22, fontWeight: '800', marginTop: 14}}>
+        <LinearGradient
+          colors={[`${color}55`, 'rgba(0,0,0,0)']}
+          style={{borderRadius: 22, paddingVertical: 26, alignItems: 'center', marginBottom: 22}}>
+          <TVFocusable onPress={changePhoto} borderRadius={26} style={{borderRadius: 26}}>
+            <View>
+              <Avatar
+                name={profile?.display_name || user?.email}
+                color={color}
+                uri={localUri || profile?.avatar_url}
+                size={112}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  right: -6,
+                  bottom: -6,
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  backgroundColor: RED,
+                  borderWidth: 3,
+                  borderColor: colors.background,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <MaterialIcons name="photo-camera" size={18} color="#fff" />
+              </View>
+            </View>
+          </TVFocusable>
+          <Text style={{color: colors.onBackground, fontSize: 24, fontWeight: '800', marginTop: 16}}>
             {profile?.display_name || 'CineHub user'}
           </Text>
-          <Text style={{color: colors.onSurfaceVariant, fontSize: 14, marginTop: 2}}>
-            {user?.email}
+          <Text style={{color: colors.onSurfaceVariant, fontSize: 14, marginTop: 2}}>{user?.email}</Text>
+          <View style={{flexDirection: 'row', marginTop: 12}}>
+            {isAdmin && (
+              <View style={{paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20, backgroundColor: 'rgba(229,9,20,0.18)', marginRight: 8}}>
+                <Text style={{color: '#ff6b73', fontWeight: '800', fontSize: 12, letterSpacing: 1}}>ADMIN</Text>
+              </View>
+            )}
+            {!!profile?.auth_provider && profile.auth_provider !== 'email' && (
+              <View style={{paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)'}}>
+                <Text style={{color: colors.onSurface, fontWeight: '700', fontSize: 12, textTransform: 'capitalize'}}>
+                  {profile.auth_provider}
+                </Text>
+              </View>
+            )}
+          </View>
+          <View style={{flexDirection: 'row', marginTop: 16}}>
+            <TVFocusable
+              onPress={changePhoto}
+              borderRadius={20}
+              style={{paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', marginRight: 8}}>
+              <Text style={{color: '#fff', fontWeight: '700', fontSize: 13}}>Change photo</Text>
+            </TVFocusable>
+            {!!localUri && (
+              <TVFocusable
+                onPress={deletePhoto}
+                borderRadius={20}
+                style={{paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.06)'}}>
+                <Text style={{color: colors.onSurfaceVariant, fontWeight: '700', fontSize: 13}}>Remove</Text>
+              </TVFocusable>
+            )}
+          </View>
+          <Text style={{color: colors.onSurfaceVariant, fontSize: 11, marginTop: 10}}>
+            Photo is saved only on this device
           </Text>
-          {isAdmin && (
-            <View
-              style={{
-                marginTop: 10,
-                paddingHorizontal: 12,
-                paddingVertical: 4,
-                borderRadius: 20,
-                backgroundColor: 'rgba(229,9,20,0.18)',
-              }}>
-              <Text style={{color: '#ff6b73', fontWeight: '800', fontSize: 12, letterSpacing: 1}}>
-                ADMIN
-              </Text>
-            </View>
-          )}
-        </View>
+        </LinearGradient>
 
         <Text style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 6}}>Display name</Text>
         <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 18}}>
