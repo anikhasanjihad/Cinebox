@@ -1,4 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import {useNavigation as useNavigationHero} from '@react-navigation/native';
+import {MyAvatar} from '../screens/profile/Profile';
 import {useIsFocused, useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import React, {
@@ -14,6 +16,7 @@ import {
   Image,
   Modal,
   Pressable,
+  Text,
   View,
   findNodeHandle,
   Keyboard,
@@ -207,6 +210,7 @@ const Hero = memo(
   ({isDrawerOpen, isVisible = true, onOpenDrawer}: HeroProps) => {
     const colors = useM3Colors();
     const insets = useSafeAreaInsets();
+    const heroNav = useNavigationHero();
     const [logoFailed, setLogoFailed] = useState(false);
     const [searchActive, setSearchActive] = useState(false);
     const [searchText, setSearchText] = useState('');
@@ -638,18 +642,53 @@ const Hero = memo(
               nextFocusUp={hamburgerNode ?? undefined}
               onPress={onOpenDrawer}
             />
-            <HeroTopButton
-              ref={searchRef}
-              onLayout={updateSearchNode}
-              icon="magnify"
-              iconColor={searchButtonColor}
-              label={`Search in ${provider.display_name}`}
-              nextFocusLeft={hamburgerNode ?? undefined}
-              nextFocusRight={searchNode ?? undefined}
-              nextFocusDown={watchNowNode ?? undefined}
-              nextFocusUp={searchNode ?? undefined}
-              onPress={() => setSearchActive(true)}
-            />
+            {!isTV && (
+              <View
+                pointerEvents="none"
+                style={{
+                  alignItems: 'center',
+                  left: 0,
+                  position: 'absolute',
+                  right: 0,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontSize: 22,
+                    fontWeight: '900',
+                    letterSpacing: 4,
+                    textShadowColor: 'rgba(229,9,20,0.55)',
+                    textShadowRadius: 12,
+                  }}>
+                  CINE<Text style={{color: '#E50914'}}>HUB</Text>
+                </Text>
+              </View>
+            )}
+            <View style={{alignItems: 'center', flexDirection: 'row'}}>
+              <HeroTopButton
+                ref={searchRef}
+                onLayout={updateSearchNode}
+                icon="magnify"
+                iconColor={searchButtonColor}
+                label={`Search in ${provider.display_name}`}
+                nextFocusLeft={hamburgerNode ?? undefined}
+                nextFocusRight={searchNode ?? undefined}
+                nextFocusDown={watchNowNode ?? undefined}
+                nextFocusUp={searchNode ?? undefined}
+                onPress={() => setSearchActive(true)}
+              />
+              {!isTV && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Profile"
+                  onPress={() =>
+                    (heroNav as any).getParent()?.navigate('SettingsStack', {screen: 'Profile'})
+                  }
+                  style={{marginLeft: 8}}>
+                  <MyAvatar size={34} />
+                </Pressable>
+              )}
+            </View>
           </TVFocusGuide>
 
           <Animated.View

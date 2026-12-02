@@ -12,6 +12,9 @@ tauri://localhost/
 http://tauri.localhost/
 https://tauri.localhost/
 http://localhost:1420/
+http://127.0.0.1:53682/
+http://127.0.0.1:53683/
+http://127.0.0.1:53684/
 ```
 
 ## 3. Providers (Supabase → Authentication → Providers)
@@ -34,4 +37,4 @@ Paste ID + Secret into Supabase and enable the provider.
 
 ## Notes
 * Profile photos are stored **only on the device** (mobile app folder / desktop localStorage). Google/Discord/Facebook pictures are used until a local photo is chosen.
-* Desktop sign-in uses PKCE and returns to the app window itself; no extra desktop plugin needed.
+* Desktop sign-in opens your **system browser** (Google blocks embedded windows). A tiny local server in `desktop/src-tauri/src/oauth.rs` listens on 127.0.0.1:53682-53684 to catch the redirect, so those 3 URLs must be in the Redirect URLs list above.

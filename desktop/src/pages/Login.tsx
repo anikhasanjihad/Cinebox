@@ -14,7 +14,7 @@ export default function Login() {
   const social = async (k: SocialProvider | 'telegram') => {
     setError(''); setNote('');
     try {
-      if (k === 'telegram') signInWithTelegram(); else await signInWithProvider(k);
+      if (k === 'telegram') await signInWithTelegram(); else await signInWithProvider(k);
     } catch (err) { setError(err instanceof Error ? err.message : 'Sign-in failed'); }
   };
 

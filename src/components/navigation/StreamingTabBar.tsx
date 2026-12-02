@@ -249,7 +249,7 @@ const StreamingTabBar = ({
   return (
     <View
       style={{
-        backgroundColor: colors.surfaceContainerHigh,
+        backgroundColor: isNavigationRail ? colors.surfaceContainerHigh : '#0B0B0B',
         borderRightColor: isNavigationRail ? colors.outlineVariant : undefined,
         borderRightWidth: isNavigationRail ? StyleSheet.hairlineWidth : 0,
         // iOS tab bars are separated from the content by a hairline.

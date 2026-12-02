@@ -242,7 +242,7 @@ const Slider = ({
       {deferPosts ? (
         // One static placeholder instead of mounting animated skeletons and
         // native text/image cells for every incoming row in the same commit.
-        <View accessibilityLabel={title + ' loading'} style={{height: 243, marginHorizontal: 20, borderRadius: 18, backgroundColor: colors.surfaceContainerHigh}} />
+        <View accessibilityLabel={title + ' loading'} style={{height: 243, marginHorizontal: 20, borderRadius: 6, backgroundColor: colors.surfaceContainerHigh}} />
       ) : isLoading ? (
         <View className="flex flex-row gap-2 overflow-hidden">
           {Array.from({length: skeletonCount}).map((_, index) => (

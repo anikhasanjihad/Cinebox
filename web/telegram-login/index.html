@@ -13,7 +13,7 @@
 // ===== EDIT THESE 3 LINES =====
 const BOT_USERNAME = 'YOUR_BOT_USERNAME';                       // without @
 const FUNCTION_URL = 'https://brggwbhrdxozibqesbpu.supabase.co/functions/v1/telegram-auth';
-const ALLOWED_REDIRECT_PREFIXES = ['com.cinehub://', 'cinehubapp://', 'tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost', 'http://localhost'];
+const ALLOWED_REDIRECT_PREFIXES = ['com.cinehub://', 'cinehubapp://', 'tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost', 'http://localhost', 'http://127.0.0.1'];
 // ==============================
 const redirect = new URLSearchParams(location.search).get('redirect') || '';
 const ok = ALLOWED_REDIRECT_PREFIXES.some(p => redirect.startsWith(p));

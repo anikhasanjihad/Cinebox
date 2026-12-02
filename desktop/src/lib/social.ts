@@ -8,15 +8,55 @@ export const TELEGRAM_LOGIN_URL: string = (import.meta.env.VITE_TELEGRAM_LOGIN_U
 /** The app's own origin. Add it to Supabase → Auth → URL Configuration → Redirect URLs. */
 export const appOrigin = () => `${window.location.origin}/`;
 
+const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+/**
+ * Desktop app: the system browser is used (Google blocks embedded windows). A one-shot
+ * local server in Rust (src-tauri/src/oauth.rs) catches the redirect on 127.0.0.1.
+ */
+const viaSystemBrowser = async (open: (redirectTo: string) => Promise<string>) => {
+  const {invoke} = await import('@tauri-apps/api/core');
+  const {openUrl} = await import('@tauri-apps/plugin-opener');
+  const port = await invoke<number>('oauth_start');
+  const redirectTo = `http://127.0.0.1:${port}/`;
+  let target: string;
+  try { target = await open(redirectTo); } catch (e) { await invoke('oauth_cancel'); throw e; }
+  await openUrl(target);
+  const path = await invoke<string>('oauth_wait');
+  return new URL(path, redirectTo).searchParams;
+};
+
 export const signInWithProvider = async (provider: SocialProvider) => {
-  const {error} = await supabase.auth.signInWithOAuth({provider, options: {redirectTo: appOrigin()}});
+  if (!isTauri()) {
+    const {error} = await supabase.auth.signInWithOAuth({provider, options: {redirectTo: appOrigin()}});
+    if (error) throw error;
+    return;
+  }
+  const q = await viaSystemBrowser(async redirectTo => {
+    const {data, error} = await supabase.auth.signInWithOAuth({provider, options: {redirectTo, skipBrowserRedirect: true}});
+    if (error || !data?.url) throw error ?? new Error('Could not start sign-in.');
+    return data.url;
+  });
+  const fail = q.get('error_description') || q.get('error');
+  if (fail) throw new Error(fail);
+  const code = q.get('code');
+  if (!code) throw new Error('Sign-in was cancelled.');
+  const {error} = await supabase.auth.exchangeCodeForSession(code);
   if (error) throw error;
 };
 
-export const signInWithTelegram = () => {
+export const signInWithTelegram = async () => {
   if (!TELEGRAM_LOGIN_URL) throw new Error('Telegram login is not set up yet.');
   const sep = TELEGRAM_LOGIN_URL.includes('?') ? '&' : '?';
-  window.location.href = `${TELEGRAM_LOGIN_URL}${sep}redirect=${encodeURIComponent(appOrigin())}`;
+  if (!isTauri()) {
+    window.location.href = `${TELEGRAM_LOGIN_URL}${sep}redirect=${encodeURIComponent(appOrigin())}`;
+    return;
+  }
+  const q = await viaSystemBrowser(async redirectTo => `${TELEGRAM_LOGIN_URL}${sep}redirect=${encodeURIComponent(redirectTo)}`);
+  const hash = q.get('tg_token_hash');
+  if (!hash) throw new Error('Telegram sign-in was cancelled.');
+  const {error} = await supabase.auth.verifyOtp({token_hash: hash, type: 'magiclink'});
+  if (error) throw error;
 };
 
 /** Finishes a Telegram sign-in when the hosted page sends the user back with ?tg_token_hash=. */
