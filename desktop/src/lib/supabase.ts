@@ -1,10 +1,10 @@
 import {createClient} from '@supabase/supabase-js';
 
 // Same public (publishable) project the mobile app uses.
-const URL = import.meta.env.VITE_SUPABASE_URL || 'https://brggwbhrdxozibqesbpu.supabase.co';
-const KEY = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_miJxKvI3j4onueq7LX5R7g_bdrgDlFl';
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://brggwbhrdxozibqesbpu.supabase.co';
+export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_miJxKvI3j4onueq7LX5R7g_bdrgDlFl';
 
-export const supabase = createClient(URL, KEY, {
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'},
 });
 

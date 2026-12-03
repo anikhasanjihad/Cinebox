@@ -16,6 +16,10 @@ import {AnimatedTabIcon, type AnimatedTabIconName} from './AnimatedTabIcon';
 import {isTV} from '../../lib/tv/constants';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
+// Netflix bottom bar: pure black, white active tab, grey inactive tabs.
+const NETFLIX_ACTIVE = '#FFFFFF';
+const NETFLIX_INACTIVE = '#8C8C8C';
+
 const TAB_ICONS: Record<string, AnimatedTabIconName> = {
   HomeStack: 'home',
   SearchStack: 'search',
@@ -197,8 +201,8 @@ const StreamingTabButton = ({
                 ? colors.onSecondaryContainer
                 : colors.onSurfaceVariant
               : isFocused
-                ? colors.primary
-                : colors.onSurfaceVariant
+                ? NETFLIX_ACTIVE
+                : NETFLIX_INACTIVE
           }
           size={isNavigationRail ? 24 : 26}
         />
@@ -214,8 +218,10 @@ const StreamingTabButton = ({
             color: isFocused
               ? isNavigationRail
                 ? colors.onSurface
-                : colors.primary
-              : colors.onSurfaceVariant,
+                : NETFLIX_ACTIVE
+              : isNavigationRail
+                ? colors.onSurfaceVariant
+                : NETFLIX_INACTIVE,
             fontSize: isNavigationRail ? undefined : 10.5,
             letterSpacing: isNavigationRail ? undefined : 0.1,
             marginTop: isNavigationRail ? 4 : 1,
@@ -249,11 +255,11 @@ const StreamingTabBar = ({
   return (
     <View
       style={{
-        backgroundColor: isNavigationRail ? colors.surfaceContainerHigh : '#0B0B0B',
+        backgroundColor: isNavigationRail ? colors.surfaceContainerHigh : '#000000',
         borderRightColor: isNavigationRail ? colors.outlineVariant : undefined,
         borderRightWidth: isNavigationRail ? StyleSheet.hairlineWidth : 0,
         // iOS tab bars are separated from the content by a hairline.
-        borderTopColor: colors.outlineVariant,
+        borderTopColor: 'rgba(255,255,255,0.12)',
         borderTopWidth: isNavigationRail ? 0 : StyleSheet.hairlineWidth,
         height: isNavigationRail ? '100%' : undefined,
         paddingBottom: isNavigationRail

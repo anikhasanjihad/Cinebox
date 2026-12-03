@@ -22,6 +22,7 @@ import {clearManagedServers} from '../../lib/services/serverSync';
 import {socialLinks} from '../../lib/constants';
 import useLocalAvatar from '../../lib/localAvatar';
 import LinearGradient from 'react-native-linear-gradient';
+import TvLinkScanner from '../../components/TvLinkScanner';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Profile'>;
 
@@ -152,6 +153,8 @@ const Profile = ({navigation}: Props) => {
       ToastAndroid.show('Could not change colour', ToastAndroid.SHORT);
     }
   };
+
+  const [tvScanOpen, setTvScanOpen] = useState(false);
 
   const confirmSignOut = () =>
     showAppDialog({
@@ -337,7 +340,9 @@ const Profile = ({navigation}: Props) => {
 
         {isAdmin && row('admin-panel-settings', 'Admin Panel', () => navigation.navigate('AdminPanel'), '#ff6b73')}
         {row('support-agent', 'Support group', () => Linking.openURL(socialLinks.telegram))}
+        {!isTV && row('tv', 'Sign in on a TV', () => setTvScanOpen(true))}
         {row('logout', 'Sign out', confirmSignOut)}
+        {tvScanOpen && <TvLinkScanner onClose={() => setTvScanOpen(false)} />}
       </ScrollView>
     </TVFocusGuide>
   );
