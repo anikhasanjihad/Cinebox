@@ -37,6 +37,7 @@ import AuthInput, {RED} from './AuthInput';
 import OtpInput from './OtpInput';
 import {introDelayFor} from './CinematicIntro';
 import {TVFocusable} from '../../components/tv';
+import TvQrLogin from '../../components/TvQrLogin';
 import {isTV} from '../../lib/tv';
 import useAuthStore from '../../lib/zustand/authStore';
 import {socialLinks} from '../../lib/constants';
@@ -618,6 +619,8 @@ const AuthScreen = () => {
                   }}>
                   {TITLES[mode]}
                 </Text>
+
+                {isTV && mode === 'signin' && <TvQrLogin />}
 
                 {mode === 'forgot' && (
                   <Text
