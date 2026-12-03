@@ -758,8 +758,6 @@ const AuthScreen = () => {
                     <View style={{flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap'}}>
                       {([
                         {k: 'google', icon: 'google', bg: '#fff', fg: '#222'},
-                        {k: 'discord', icon: 'discord', bg: '#5865F2', fg: '#fff'},
-                        {k: 'facebook', icon: 'facebook', bg: '#1877F2', fg: '#fff'},
                         ...(TELEGRAM_LOGIN_URL ? [{k: 'telegram', icon: 'telegram', bg: '#229ED9', fg: '#fff'}] : []),
                       ] as {k: string; icon: string; bg: string; fg: string}[]).map(b => (
                         <TVFocusable

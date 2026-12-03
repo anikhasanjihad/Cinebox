@@ -1,6 +1,6 @@
 import {supabase, SUPABASE_KEY, SUPABASE_URL} from './supabase';
 
-export type SocialProvider = 'google' | 'discord' | 'facebook';
+export type SocialProvider = 'google';
 
 /** Hosted Telegram page (web/telegram-login). Empty = Telegram button hidden. */
 export const TELEGRAM_LOGIN_URL: string = (import.meta.env.VITE_TELEGRAM_LOGIN_URL as string | undefined) || '';
@@ -26,7 +26,7 @@ const viaSystemBrowser = async (open: (redirectTo: string) => Promise<string>) =
   return new URL(path, redirectTo).searchParams;
 };
 
-const LABEL: Record<SocialProvider, string> = {google: 'Google', discord: 'Discord', facebook: 'Facebook'};
+const LABEL: Record<SocialProvider, string> = {google: 'Google'};
 
 /** Which providers are switched on in Supabase (null = could not check, so just try). */
 export const fetchEnabledProviders = async (): Promise<Record<string, boolean> | null> => {

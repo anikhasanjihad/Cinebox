@@ -71,7 +71,7 @@ export default function Login() {
           <>
             <div className="or"><span>or continue with</span></div>
             <div className="social">
-              {(['google', 'discord', 'facebook', ...(TELEGRAM_LOGIN_URL ? ['telegram'] : [])] as Array<SocialProvider | 'telegram'>).map(k => (
+              {(['google', ...(TELEGRAM_LOGIN_URL ? ['telegram'] : [])] as Array<SocialProvider | 'telegram'>).map(k => (
                 <button key={k} type="button" disabled={!!socialBusy} className={`sbtn ${k} press${socialBusy === k ? ' loading' : ''}`} onClick={() => social(k)} title={`Continue with ${k}`}>
                   {socialBusy === k ? <i className="btn-spin dark" /> : <SocialIcon name={k} />}
                 </button>
