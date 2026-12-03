@@ -86,9 +86,11 @@ module.exports = () => {
       'expo-build-properties',
       {
         android: {
-          // libtorrent4j's native library is built for API 28 and calls libc
-          // functions (getentropy, aligned_alloc) missing before Android 9.
-          minSdkVersion: 28,
+          // React Native 0.86 (and its Hermes engine) cannot go below API 24 (Android 7.0).
+          // libtorrent4j's native library calls libc functions (getentropy, aligned_alloc)
+          // missing before Android 9, so torrent features only work on Android 9+;
+          // the torrent session is created lazily, so the rest of the app still runs on 7/8.
+          minSdkVersion: 24,
           usePrecompiledHeaders: true,
           // ByeDPI and WARP run bundled binaries from nativeLibraryDir, so the
           // .so files must be extracted on install.
