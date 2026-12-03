@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import {supabase, SUPABASE_KEY, SUPABASE_URL} from './supabase';
 import {handleTvLinkUrl} from './tvLogin';
 
-export type SocialProvider = 'google' | 'discord' | 'facebook';
+export type SocialProvider = 'google';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
 
@@ -21,7 +21,7 @@ export const redirectUrl = () => `${scheme()}://auth-callback`;
 /** The app's own link scheme, e.g. `com.cinehub`. */
 export const appScheme = scheme;
 
-const LABEL: Record<SocialProvider, string> = {google: 'Google', discord: 'Discord', facebook: 'Facebook'};
+const LABEL: Record<SocialProvider, string> = {google: 'Google'};
 
 /** Which providers are switched on in Supabase (null = could not check, so just try). */
 export const fetchEnabledProviders = async (): Promise<Record<string, boolean> | null> => {
@@ -78,7 +78,7 @@ const parseParams = (url: string): Record<string, string> => {
   return out;
 };
 
-/** Handles the deep link the browser sends back after Google/Discord/Facebook/Telegram sign-in. */
+/** Handles the deep link the browser sends back after Google/Telegram sign-in. */
 export const handleAuthDeepLink = async (url: string | null): Promise<boolean> => {
   if (url && url.includes('tv-login')) {
     void handleTvLinkUrl(url);

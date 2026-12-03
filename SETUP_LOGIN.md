@@ -26,18 +26,14 @@ http://127.0.0.1:53684/
 ```
 Without these the browser sends the user back to the wrong place and login "does nothing".
 
-## 3. Google / Discord / Facebook
-Supabase → **Authentication → Providers**. Each provider shows a *Callback URL*:
-`https://<project>.supabase.co/auth/v1/callback` – paste it into the provider's console, then paste the provider's Client ID + Secret into Supabase and switch it **on**.
+## 3. Google
+Supabase → **Authentication → Providers → Google**. It shows a *Callback URL*:
+`https://<project>.supabase.co/auth/v1/callback` – paste it into the Google console, then paste the Client ID + Client Secret into Supabase and switch it **on**.
 
-| Provider | Console | What to create |
-|---|---|---|
-| Google | console.cloud.google.com → APIs & Services → Credentials | OAuth client ID, type **Web application**. Authorized redirect URI = callback URL. (Configure the consent screen first.) |
-| Discord | discord.com/developers/applications → New Application → OAuth2 | Add the callback URL under *Redirects*. Copy Client ID + Client Secret. |
-| Facebook | developers.facebook.com → My Apps → Create App → Facebook Login | Valid OAuth Redirect URI = callback URL. App ID = Client ID, App Secret = Secret. Set the app to **Live** or only testers can log in. |
+Google: console.cloud.google.com → APIs & Services → Credentials → OAuth client ID, type **Web application**. Add the callback URL under *Authorized redirect URIs* (configure the consent screen first, and *Publish app* so everyone can sign in).
 
 Quick check: open `https://<project>.supabase.co/auth/v1/settings` with the `apikey` header
-(or just tap the button in the app) – providers that are off show `false` under `external`.
+(or just tap the button in the app) – a provider that is off shows `false` under `external`.
 
 ## 4. Telegram login
 Telegram is not built into Supabase, so CineHub uses the Telegram Login Widget + the `telegram-auth` edge function.
