@@ -23,6 +23,15 @@ export default function HeroSlider({posts, label, onOpen}: {posts: Post[]; label
   const firstLink = posts[0]?.link;
 
   useEffect(() => { setIndex(0); prevIndex.current = 0; }, [firstLink]);
+  // Decode every banner up front so a slide never pops in half-painted while it slides.
+  const imageKey = posts.map(p => p.image).join('|');
+  useEffect(() => {
+    imageKey.split('|').filter(Boolean).forEach(src => {
+      const im = new Image();
+      im.src = src;
+      im.decode?.().catch(() => {});
+    });
+  }, [imageKey]);
   useEffect(() => { prevIndex.current = index; });
   useEffect(() => {
     const on = () => setHidden(document.hidden);

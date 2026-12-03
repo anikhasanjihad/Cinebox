@@ -1,6 +1,6 @@
 import {Linking} from 'react-native';
 import Constants from 'expo-constants';
-import {supabase} from './supabase';
+import {supabase, SUPABASE_KEY, SUPABASE_URL} from './supabase';
 
 export type SocialProvider = 'google' | 'discord' | 'facebook';
 
@@ -17,7 +17,27 @@ const scheme = (): string => {
 /** Where providers send the user back to. Add this to Supabase → Auth → URL Configuration. */
 export const redirectUrl = () => `${scheme()}://auth-callback`;
 
+const LABEL: Record<SocialProvider, string> = {google: 'Google', discord: 'Discord', facebook: 'Facebook'};
+
+/** Which providers are switched on in Supabase (null = could not check, so just try). */
+export const fetchEnabledProviders = async (): Promise<Record<string, boolean> | null> => {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {headers: {apikey: SUPABASE_KEY}});
+    if (!r.ok) return null;
+    const j = (await r.json()) as {external?: Record<string, boolean>};
+    return j.external ?? null;
+  } catch {
+    return null;
+  }
+};
+
 export const signInWithProvider = async (provider: SocialProvider): Promise<void> => {
+  const on = await fetchEnabledProviders();
+  if (on && on[provider] === false) {
+    throw new Error(
+      `${LABEL[provider]} sign-in is not turned on yet. In Supabase open Authentication > Providers > ${LABEL[provider]} and enable it.`,
+    );
+  }
   const {data, error} = await supabase.auth.signInWithOAuth({
     provider,
     options: {redirectTo: redirectUrl(), skipBrowserRedirect: true},
