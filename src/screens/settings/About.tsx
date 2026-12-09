@@ -146,7 +146,7 @@ const About = ({navigation}: any) => {
               letterSpacing: 4,
               marginTop: 14,
             }}>
-            CINE<Text style={{color: '#E50914'}}>HUB</Text>
+            CINE<Text style={{color: '#FF4457'}}>HUB</Text>
           </Text>
           <Text style={{color: colors.onSurfaceVariant, marginTop: 6}}>
             Version {APP_VERSION}

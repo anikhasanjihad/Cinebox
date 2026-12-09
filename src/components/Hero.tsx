@@ -665,10 +665,10 @@ const Hero = memo(
                     fontSize: 22,
                     fontWeight: '900',
                     letterSpacing: 4,
-                    textShadowColor: 'rgba(229,9,20,0.55)',
+                    textShadowColor: 'rgba(255,68,87,0.55)',
                     textShadowRadius: 12,
                   }}>
-                  CINE<Text style={{color: '#E50914'}}>HUB</Text>
+                  CINE<Text style={{color: '#FF4457'}}>HUB</Text>
                 </Text>
               </View>
             )}

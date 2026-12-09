@@ -21,7 +21,7 @@ import {Avatar} from '../profile/Profile';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'WatchTogether'>;
 
-const RED = '#E50914';
+const RED = '#FF4457';
 
 const WatchTogether = ({navigation}: Props) => {
   const colors = useM3Colors();
@@ -150,7 +150,7 @@ const WatchTogether = ({navigation}: Props) => {
             <View
               style={{
                 alignItems: 'center',
-                backgroundColor: 'rgba(229,9,20,0.15)',
+                backgroundColor: 'rgba(255,68,87,0.15)',
                 borderRadius: 40,
                 height: 80,
                 justifyContent: 'center',
@@ -323,7 +323,7 @@ const WatchTogether = ({navigation}: Props) => {
                 {m.host && (
                   <View
                     style={{
-                      backgroundColor: 'rgba(229,9,20,0.2)',
+                      backgroundColor: 'rgba(255,68,87,0.2)',
                       borderRadius: 8,
                       paddingHorizontal: 8,
                       paddingVertical: 3,

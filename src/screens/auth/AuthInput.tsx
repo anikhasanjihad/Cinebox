@@ -10,7 +10,7 @@ import Animated, {
 import {MaterialIcons} from '@expo/vector-icons';
 import {isTV} from '../../lib/tv';
 
-export const RED = '#E50914';
+export const RED = '#FF4457';
 
 interface Props
   extends Pick<

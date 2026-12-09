@@ -16,7 +16,7 @@ import {isTV} from '../../lib/tv';
 const IOS_OUT = Easing.bezier(0.25, 0.46, 0.45, 0.94);
 const IOS_IN_OUT = Easing.bezier(0.42, 0, 0.58, 1);
 
-const RED = '#E50914';
+const RED = '#FF4457';
 const TITLE = 'CINEHUB';
 
 /** Total time the intro stays on screen before handing over to the form. */
@@ -63,9 +63,10 @@ const Letter = ({ch, index, size}: {ch: string; index: number; size: number}) =>
 };
 
 /**
- * Netflix-style "ta-dum" opening: a red light pulse, the mark slams in,
- * the letters drop one by one, a red streak sweeps under the name, then the
- * whole thing zooms through into the sign-in screen.
+ * Reel opening: a coral light pulse, the logo mark scales in, the letters
+ * drop one by one, a play-triangle pops in under the name and a coral streak
+ * sweeps beneath it, then the whole thing zooms through into the sign-in
+ * screen.
  */
 const CinematicIntro = () => {
   const fs = isTV ? 1.3 : 1;
@@ -125,6 +126,10 @@ const CinematicIntro = () => {
     transform: [{scale: interpolate(ring2.value, [0, 1], [0.3, 3.6])}],
   }));
   const flashStyle = useAnimatedStyle(() => ({opacity: flash.value}));
+  const triangleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(streak.value, [0, 0.3, 1], [0, 1, 1]),
+    transform: [{scale: interpolate(streak.value, [0, 1], [0.2, 1])}],
+  }));
   const streakStyle = useAnimatedStyle(() => ({
     opacity: interpolate(streak.value, [0, 0.2, 1], [0, 1, 1]),
     width: interpolate(streak.value, [0, 1], [0, 260 * fs]),
@@ -133,7 +138,7 @@ const CinematicIntro = () => {
   return (
     <Animated.View
       pointerEvents="auto"
-      style={[StyleSheet.absoluteFill, {backgroundColor: '#000', zIndex: 50}, wrap]}>
+      style={[StyleSheet.absoluteFill, {backgroundColor: '#0D0B14', zIndex: 50}, wrap]}>
       <Animated.View
         style={[StyleSheet.absoluteFill, {backgroundColor: RED}, flashStyle]}
       />
@@ -180,9 +185,27 @@ const CinematicIntro = () => {
           ))}
         </View>
 
+        <Animated.View
+          style={[
+            {
+              alignSelf: 'center',
+              borderBottomColor: 'transparent',
+              borderBottomWidth: 9 * fs,
+              borderLeftColor: RED,
+              borderLeftWidth: 15 * fs,
+              borderTopColor: 'transparent',
+              borderTopWidth: 9 * fs,
+              height: 0,
+              marginTop: 16,
+              width: 0,
+            },
+            triangleStyle,
+          ]}
+        />
+
         <Animated.View style={[{height: 4, marginTop: 14, borderRadius: 4, overflow: 'hidden'}, streakStyle]}>
           <LinearGradient
-            colors={['rgba(229,9,20,0)', RED, '#ff5a63', RED, 'rgba(229,9,20,0)']}
+            colors={['rgba(255,68,87,0)', RED, '#FF8A96', RED, 'rgba(255,68,87,0)']}
             start={{x: 0, y: 0}}
             end={{x: 1, y: 0}}
             style={StyleSheet.absoluteFill}

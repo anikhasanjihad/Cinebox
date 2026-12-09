@@ -11,7 +11,7 @@ import useTVNavigationStore from '../../lib/zustand/tvNavigationStore';
 import {useSafeIsNavFocused} from '../../lib/tv/useTVNavFocusMemory';
 
 // iOS Settings style: each icon sits in a small coloured rounded tile.
-const TILE_COLORS = ['#E50914', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#5E5CE6', '#FF375F'];
+const TILE_COLORS = ['#FF4457', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#5E5CE6', '#FF375F'];
 const tileColor = (key: string) => {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;

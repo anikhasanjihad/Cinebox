@@ -136,7 +136,7 @@ export default function TvQrLogin() {
         {session && !finishing ? (
           <QrCode value={tvLoginUri(appScheme(), session.code)} size={176} />
         ) : (
-          <ActivityIndicator color="#E50914" size="large" />
+          <ActivityIndicator color="#FF4457" size="large" />
         )}
       </View>
       <View style={{flex: 1, marginLeft: 20}}>

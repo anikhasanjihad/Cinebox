@@ -163,7 +163,7 @@ const PosterWall = () => {
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={['rgba(229,9,20,0.22)', 'rgba(229,9,20,0)']}
+        colors={['rgba(255,68,87,0.22)', 'rgba(255,68,87,0)']}
         start={{x: 0.5, y: 1}}
         end={{x: 0.5, y: 0.35}}
         style={StyleSheet.absoluteFill}

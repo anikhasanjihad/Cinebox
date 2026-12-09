@@ -17,9 +17,11 @@ import {AnimatedTabIcon, type AnimatedTabIconName} from './AnimatedTabIcon';
 import {isTV} from '../../lib/tv/constants';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
-// Netflix bottom bar: pure black, white active tab, grey inactive tabs.
-const NETFLIX_ACTIVE = '#FFFFFF';
-const NETFLIX_INACTIVE = '#8C8C8C';
+// Reel bottom bar: floating glass pill, cream active tab, muted inactive tabs,
+// and a small coral play-triangle under the active tab.
+const NETFLIX_ACTIVE = '#F4EFE6';
+const NETFLIX_INACTIVE = '#8E88A0';
+const REEL_ACCENT = '#FF4457';
 
 const TAB_ICONS: Record<string, AnimatedTabIconName> = {
   HomeStack: 'home',
@@ -171,8 +173,8 @@ const StreamingTabButton = ({
             ? 72
             : 56
           : showLabels
-            ? 58
-            : 42,
+            ? 62
+            : 46,
         justifyContent: 'center',
         minWidth: 48,
         width: isNavigationRail ? 88 : undefined,
@@ -208,6 +210,22 @@ const StreamingTabButton = ({
           size={isNavigationRail ? 24 : 26}
         />
       </View>
+      {!isNavigationRail ? (
+        <View
+          pointerEvents="none"
+          style={{
+            borderBottomColor: 'transparent',
+            borderBottomWidth: 4,
+            borderLeftColor: isFocused ? REEL_ACCENT : 'transparent',
+            borderLeftWidth: 7,
+            borderTopColor: 'transparent',
+            borderTopWidth: 4,
+            height: 0,
+            marginTop: 1,
+            width: 0,
+          }}
+        />
+      ) : null}
       {showLabels ? (
         <AppText
           role={isFocused ? 'labelMediumEmphasized' : 'labelMedium'}
@@ -246,7 +264,6 @@ const StreamingTabBar = ({
   const {width: windowWidth, height: windowHeight} = useWindowDimensions();
   const isNavigationRail = isTV || Math.min(windowWidth, windowHeight) >= 600;
   const showLabels = settingsStorage.showTabBarLabels();
-  const bottomBarPadding = Math.max(insets.bottom, 8);
   const activeTabKey = state.routes[state.index]?.key ?? null;
 
   React.useLayoutEffect(() => {
@@ -256,23 +273,24 @@ const StreamingTabBar = ({
   return (
     <View
       style={{
-        // Bottom bar is frosted glass (iOS style): blur + faint dark tint.
+        // Phone: floating glass pill that hovers above the content. TV and
+        // tablets keep the side rail.
         backgroundColor: isNavigationRail
           ? colors.surfaceContainerHigh
-          : 'rgba(10,10,10,0.72)',
+          : 'rgba(22,19,32,0.78)',
         overflow: 'hidden',
         borderRightColor: isNavigationRail ? colors.outlineVariant : undefined,
         borderRightWidth: isNavigationRail ? StyleSheet.hairlineWidth : 0,
-        // iOS tab bars are separated from the content by a hairline.
-        borderTopColor: 'rgba(255,255,255,0.12)',
-        borderTopWidth: isNavigationRail ? 0 : StyleSheet.hairlineWidth,
+        borderColor: 'rgba(244,239,230,0.14)',
+        borderWidth: isNavigationRail ? 0 : StyleSheet.hairlineWidth,
+        borderRadius: isNavigationRail ? 0 : 28,
         height: isNavigationRail ? '100%' : undefined,
-        paddingBottom: isNavigationRail
-          ? Math.max(insets.bottom, 12)
-          : bottomBarPadding,
-        paddingLeft: isNavigationRail ? insets.left : 4,
-        paddingRight: 4,
-        paddingTop: isNavigationRail ? Math.max(insets.top, 16) : 6,
+        marginBottom: isNavigationRail ? 0 : Math.max(insets.bottom, 10),
+        marginHorizontal: isNavigationRail ? 0 : 14,
+        paddingBottom: isNavigationRail ? Math.max(insets.bottom, 12) : 6,
+        paddingLeft: isNavigationRail ? insets.left : 6,
+        paddingRight: isNavigationRail ? 4 : 6,
+        paddingTop: isNavigationRail ? Math.max(insets.top, 16) : 8,
         width: isNavigationRail ? 96 + insets.left : undefined,
       }}>
       {!isNavigationRail && (
@@ -289,7 +307,7 @@ const StreamingTabBar = ({
           flex: isNavigationRail ? 1 : undefined,
           flexDirection: isNavigationRail ? 'column' : 'row',
           gap: isNavigationRail ? 8 : undefined,
-          height: isNavigationRail ? undefined : showLabels ? 58 : 42,
+          height: isNavigationRail ? undefined : showLabels ? 62 : 46,
         }}>
         {state.routes.map((route, index) => {
           const descriptor = descriptors[route.key];

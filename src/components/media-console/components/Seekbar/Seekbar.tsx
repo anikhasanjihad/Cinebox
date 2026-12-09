@@ -237,7 +237,19 @@ export const Seekbar = ({
           style={[styles.handle, {left: seekerPosition, top: 0, marginLeft: -12 * size, width: 24 * size, height: 24 * size}]}
           pointerEvents="none">
           <View
-            style={[styles.circle, {backgroundColor: seekColor || '#FFF', top: 6 * size, left: 8 * size, width: 8 * size, height: 8 * size, borderRadius: 4 * size}]}
+            style={{
+              position: 'absolute',
+              top: 5 * size,
+              left: 7 * size,
+              width: 0,
+              height: 0,
+              borderTopWidth: 7 * size,
+              borderBottomWidth: 7 * size,
+              borderLeftWidth: 12 * size,
+              borderTopColor: 'transparent',
+              borderBottomColor: 'transparent',
+              borderLeftColor: seekColor || '#FF4457',
+            }}
             pointerEvents="none"
           />
         </View>
