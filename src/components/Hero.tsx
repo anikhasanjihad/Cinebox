@@ -20,6 +20,7 @@ import {
   View,
   findNodeHandle,
   Keyboard,
+  useWindowDimensions,
 } from 'react-native';
 import {extractImageAccent} from '../lib/imageAccent';
 import LinearGradient from 'react-native-linear-gradient';
@@ -97,7 +98,12 @@ const extractHeroAccentColor = async (
   return accent ? mixHex(accent, '#FFFFFF', 0.72) : undefined;
 };
 
-const HERO_HEIGHT = 410;
+// Hero scales with the screen so it never shrinks on tall phones, tablets or TVs.
+const heroHeightFor = (winHeight: number, winWidth: number, topInset: number) => {
+  const landscape = winWidth > winHeight;
+  const base = landscape ? winHeight * 0.78 : winHeight * 0.64;
+  return Math.round(Math.min(Math.max(base + topInset * 0.5, 420), landscape ? 720 : 680));
+};
 const HERO_CONTENT_BOTTOM = 22;
 const MIN_POSTER_HEIGHT = 110;
 
@@ -359,6 +365,8 @@ const Hero = memo(
     // The poster fills the space between the top buttons and the title block.
     // It is left out when that space is too small to show it well.
     const [contentHeight, setContentHeight] = useState(0);
+    const {width: winWidth, height: winHeight} = useWindowDimensions();
+    const HERO_HEIGHT = heroHeightFor(winHeight, winWidth, insets.top);
     // Poster mode also uses a smaller logo and title to leave it more room.
     const posterTop = insets.top + 8;
     const posterBottom = HERO_CONTENT_BOTTOM + contentHeight + 10;
@@ -515,8 +523,8 @@ const Hero = memo(
         <View
           style={{
             backgroundColor: colors.surfaceContainerLow,
-            borderBottomLeftRadius: 28,
-            borderBottomRightRadius: 28,
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
             height: HERO_HEIGHT,
             overflow: 'hidden',
           }}>
