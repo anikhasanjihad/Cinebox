@@ -20,13 +20,13 @@ export const queryClient = new QueryClient({
         }
 
         // Retry up to 3 times for other errors with exponential backoff
-        return failureCount < 3;
+        return failureCount < 2;
       },
-      retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
+      retryDelay: attemptIndex => Math.min(500 * 2 ** attemptIndex, 4000),
 
       // Cache configuration
-      staleTime: 5 * 60 * 1000, // 5 minutes - data is fresh for 5 minutes
-      gcTime: 30 * 60 * 1000, // 30 minutes - keep in cache for 30 minutes
+      staleTime: 10 * 60 * 1000, // 10 minutes - show cached data instantly
+      gcTime: 60 * 60 * 1000, // 60 minutes - keep in cache
 
       // Network configuration
       refetchOnWindowFocus: false, // Don't refetch when app regains focus
@@ -43,7 +43,7 @@ export const queryClient = new QueryClient({
       throwOnError: false, // Don't throw errors, handle them in components
 
       // Network mode - continue with cached data if offline
-      networkMode: 'online',
+      networkMode: 'offlineFirst', // use cache first, then refresh
     },
     mutations: {
       retry: 1, // Retry mutations once
