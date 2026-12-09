@@ -3,7 +3,7 @@ export type SeedOption = {
   color: string;
 };
 
-export const DEFAULT_SEED = '#FFFFFF';
+export const DEFAULT_SEED = '#E50914'; // Netflix red
 export const LEGACY_TERTIARY_BACKGROUND = '#1C1C1E';
 
 type HexColor = `#${string}`;
@@ -88,20 +88,20 @@ export const createCoherentAccentRoles = (seed: string) => {
  * one flat gray, which is what gives iOS lists and cards their depth.
  */
 export const IOS_DARK = {
-  background: '#141414',
-  grouped: '#1F1F1F',
-  raised: '#2B2B2B',
-  fill: '#333333',
+  background: '#000000',
+  grouped: '#141414',
+  raised: '#1F1F1F',
+  fill: '#2A2A2A',
   label: '#FFFFFF',
   secondaryLabel: '#A1A1A6',
-  separator: '#333333',
+  separator: '#2B2B2B',
   chevron: '#636366',
 } as const;
 
 export const LEGACY_NEUTRAL_SURFACE_ROLES = {
   surface: IOS_DARK.grouped,
-  surfaceDim: '#0F0F0F',
-  surfaceContainerLowest: '#101010',
+  surfaceDim: '#000000',
+  surfaceContainerLowest: '#0A0A0A',
   surfaceContainerLow: IOS_DARK.grouped,
   surfaceContainer: IOS_DARK.grouped,
   surfaceContainerHigh: IOS_DARK.raised,
@@ -119,8 +119,8 @@ export const LEGACY_NEUTRAL_SURFACE_ROLES = {
  * full Material 3 palette, so every option yields usable contrast in dark mode.
  */
 export const M3_SEEDS: SeedOption[] = [
-  {name: 'White', color: DEFAULT_SEED},
-  {name: 'Netflix Red', color: '#E50914'},
+  {name: 'Netflix Red', color: DEFAULT_SEED},
+  {name: 'White', color: '#FFFFFF'},
   {name: 'Tomato', color: '#FF6347'},
   {name: 'Gray', color: '#9E9E9E'},
   {name: 'Blue', color: '#2196F3'},

@@ -572,12 +572,12 @@ const Hero = memo(
 
           <LinearGradient
             colors={[
-              'rgba(0,0,0,0.2)',
-              'rgba(0,0,0,0.08)',
-              'rgba(0,0,0,0.72)',
+              'rgba(0,0,0,0.35)',
+              'rgba(0,0,0,0.05)',
+              'rgba(0,0,0,0.6)',
               colors.background,
             ]}
-            locations={[0, 0.28, 0.7, 1]}
+            locations={[0, 0.3, 0.72, 1]}
             style={{position: 'absolute', inset: 0}}
           />
           {showPoster ? (
