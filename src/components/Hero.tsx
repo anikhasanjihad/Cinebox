@@ -746,37 +746,17 @@ const Hero = memo(
                 ) : null}
 
                 {genres.length > 0 ? (
-                  <View
+                  <AppText
+                    role={posterLike ? 'labelMedium' : 'labelLarge'}
+                    numberOfLines={1}
                     style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      gap: 8,
-                      justifyContent: 'center',
+                      color: 'rgba(255,255,255,0.88)',
+                      letterSpacing: 0.2,
                       marginTop: posterLike ? 6 : 10,
+                      textAlign: 'center',
                     }}>
-                    {genres.map((genre: string) => (
-                      <View
-                        key={genre}
-                        style={{
-                          backgroundColor: 'rgba(32, 28, 28, 0.82)',
-                          borderColor: 'rgba(255,255,255,0.24)',
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          paddingHorizontal: posterLike ? 8 : 10,
-                          paddingVertical: posterLike ? 3 : 6,
-                        }}>
-                        <AppText
-                          role={
-                            posterLike
-                              ? 'labelSmallEmphasized'
-                              : 'labelMediumEmphasized'
-                          }
-                          style={{color: '#FFFFFF'}}>
-                          {genre}
-                        </AppText>
-                      </View>
-                    ))}
-                  </View>
+                    {genres.slice(0, 4).join('  \u2022  ')}
+                  </AppText>
                 ) : null}
               </Animated.View>
             ) : null}
@@ -792,11 +772,11 @@ const Hero = memo(
                 ref={watchNowRef}
                 onLayout={updateWatchNowNode}
                 variant="filled"
-                containerColor={searchButtonColor}
-                contentColor={getReadableContentColor(searchButtonColor)}
+                containerColor="#FFFFFF"
+                contentColor="#000000"
                 nextFocusUp={hamburgerNode ?? undefined}
                 onPress={openDetails}>
-                Watch now
+                {'\u25B6  Play'}
               </Button>
             </View>
             {error && !heroData ? (
