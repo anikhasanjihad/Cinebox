@@ -30,7 +30,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import LinearGradient from 'react-native-linear-gradient';
-import {FontAwesome5, MaterialIcons} from '@expo/vector-icons';
+import {MaterialIcons} from '@expo/vector-icons';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import PosterWall from './PosterWall';
 import AuthInput, {RED} from './AuthInput';
@@ -41,12 +41,6 @@ import TvQrLogin from '../../components/TvQrLogin';
 import {isTV} from '../../lib/tv';
 import useAuthStore from '../../lib/zustand/authStore';
 import {socialLinks} from '../../lib/constants';
-import {
-  signInWithProvider,
-  signInWithTelegram,
-  TELEGRAM_LOGIN_URL,
-  type SocialProvider,
-} from '../../lib/socialAuth';
 
 type Mode = 'signin' | 'signup' | 'forgot' | 'reset' | 'done';
 
@@ -745,54 +739,6 @@ const AuthScreen = () => {
                   <ShimmerButton label={buttonLabel} busy={busy} onPress={submit} fs={fs} />
                 )}
 
-
-                {(mode === 'signin' || mode === 'signup') && (
-                  <View style={{marginTop: 18}}>
-                    <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 14}}>
-                      <View style={{flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.14)'}} />
-                      <Text style={{color: 'rgba(255,255,255,0.5)', marginHorizontal: 12, fontSize: 12.5 * fs}}>
-                        or continue with
-                      </Text>
-                      <View style={{flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.14)'}} />
-                    </View>
-                    <View style={{flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap'}}>
-                      {([
-                        {k: 'google', icon: 'google', bg: '#fff', fg: '#222'},
-                        ...(TELEGRAM_LOGIN_URL ? [{k: 'telegram', icon: 'telegram', bg: '#229ED9', fg: '#fff'}] : []),
-                      ] as {k: string; icon: string; bg: string; fg: string}[]).map(b => (
-                        <TVFocusable
-                          key={b.k}
-                          disabled={busy}
-                          borderRadius={16}
-                          onPress={async () => {
-                            setError('');
-                            try {
-                              if (b.k === 'telegram') {
-                                await signInWithTelegram();
-                              } else {
-                                await signInWithProvider(b.k as SocialProvider);
-                              }
-                            } catch (e) {
-                              setError(e instanceof Error ? e.message : 'Sign-in failed.');
-                            }
-                          }}
-                          accessibilityLabel={`Continue with ${b.k}`}
-                          style={{
-                            width: 62,
-                            height: 52,
-                            borderRadius: 16,
-                            backgroundColor: b.bg,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginHorizontal: 6,
-                            marginBottom: 8,
-                          }}>
-                          <FontAwesome5 name={b.icon} size={22} color={b.fg} brand />
-                        </TVFocusable>
-                      ))}
-                    </View>
-                  </View>
-                )}
 
                 {mode === 'signin' && (
                   <TVFocusable

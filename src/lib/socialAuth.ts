@@ -1,14 +1,8 @@
 import {Linking} from 'react-native';
 import Constants from 'expo-constants';
-import {supabase, SUPABASE_KEY, SUPABASE_URL} from './supabase';
+import {supabase} from './supabase';
 import {handleTvLinkUrl} from './tvLogin';
 
-export type SocialProvider = 'google';
-
-const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
-
-/** Hosted Telegram login page (see web/telegram-login). Empty = Telegram button hidden. */
-export const TELEGRAM_LOGIN_URL = String(extra.telegramLoginUrl || '').trim();
 
 const scheme = (): string => {
   const s = Constants.expoConfig?.scheme;
@@ -20,45 +14,6 @@ export const redirectUrl = () => `${scheme()}://auth-callback`;
 
 /** The app's own link scheme, e.g. `com.cinehub`. */
 export const appScheme = scheme;
-
-const LABEL: Record<SocialProvider, string> = {google: 'Google'};
-
-/** Which providers are switched on in Supabase (null = could not check, so just try). */
-export const fetchEnabledProviders = async (): Promise<Record<string, boolean> | null> => {
-  try {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {headers: {apikey: SUPABASE_KEY}});
-    if (!r.ok) return null;
-    const j = (await r.json()) as {external?: Record<string, boolean>};
-    return j.external ?? null;
-  } catch {
-    return null;
-  }
-};
-
-export const signInWithProvider = async (provider: SocialProvider): Promise<void> => {
-  const on = await fetchEnabledProviders();
-  if (on && on[provider] === false) {
-    throw new Error(
-      `${LABEL[provider]} sign-in is not turned on yet. In Supabase open Authentication > Providers > ${LABEL[provider]} and enable it.`,
-    );
-  }
-  const {data, error} = await supabase.auth.signInWithOAuth({
-    provider,
-    options: {redirectTo: redirectUrl(), skipBrowserRedirect: true},
-  });
-  if (error || !data?.url) {
-    throw new Error(error?.message || 'Could not start sign-in.');
-  }
-  await Linking.openURL(data.url);
-};
-
-export const signInWithTelegram = async (): Promise<void> => {
-  if (!TELEGRAM_LOGIN_URL) {
-    throw new Error('Telegram login is not set up yet.');
-  }
-  const url = `${TELEGRAM_LOGIN_URL}${TELEGRAM_LOGIN_URL.includes('?') ? '&' : '?'}redirect=${encodeURIComponent(redirectUrl())}`;
-  await Linking.openURL(url);
-};
 
 const parseParams = (url: string): Record<string, string> => {
   const out: Record<string, string> = {};
@@ -78,7 +33,7 @@ const parseParams = (url: string): Record<string, string> => {
   return out;
 };
 
-/** Handles the deep link the browser sends back after Google/Telegram sign-in. */
+/** Handles the deep link the browser sends back after an email link (confirm / reset). */
 export const handleAuthDeepLink = async (url: string | null): Promise<boolean> => {
   if (url && url.includes('tv-login')) {
     void handleTvLinkUrl(url);

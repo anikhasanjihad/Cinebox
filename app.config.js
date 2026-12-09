@@ -231,7 +231,6 @@ module.exports = () => {
         supabaseKey:
           process.env.SUPABASE_PUBLISHABLE_KEY ||
           'sb_publishable_miJxKvI3j4onueq7LX5R7g_bdrgDlFl',
-        telegramLoginUrl: process.env.TELEGRAM_LOGIN_URL || '',
         hasFirebase: HAS_FIREBASE,
         isPlayStore: IS_PLAYSTORE,
         isTV: IS_TV,
