@@ -8,6 +8,7 @@ import {
   TextInput,
   ToastAndroid,
   View,
+  StyleSheet,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {MaterialIcons} from '@expo/vector-icons';
@@ -173,6 +174,8 @@ const Profile = ({navigation}: Props) => {
       ],
     });
 
+  // iOS inset-grouped list: one rounded card, rows split by hairlines.
+  let rowCount = 0;
   const row = (
     icon: React.ComponentProps<typeof MaterialIcons>['name'],
     title: string,
@@ -181,14 +184,19 @@ const Profile = ({navigation}: Props) => {
   ) => (
     <TVFocusable
       onPress={onPress}
-      borderRadius={16}
+      borderRadius={isTV ? 12 : 0}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 16,
-        borderRadius: 16,
-        backgroundColor: colors.surfaceContainerLow,
-        marginBottom: 10,
+        // TV: inset rows so the focus ring is not cut by the card corners.
+        marginHorizontal: isTV ? 6 : 0,
+        marginVertical: isTV ? 3 : 0,
+        borderRadius: isTV ? 12 : 0,
+        paddingHorizontal: 16,
+        paddingVertical: 15,
+        backgroundColor: 'transparent',
+        borderTopWidth: rowCount++ === 0 ? 0 : StyleSheet.hairlineWidth,
+        borderTopColor: 'rgba(255,255,255,0.12)',
       }}>
       <MaterialIcons name={icon} size={22} color={tint || colors.onSurface} />
       <Text style={{color: tint || colors.onSurface, fontSize: 16, marginLeft: 14, flex: 1, fontWeight: '600'}}>
@@ -206,11 +214,12 @@ const Profile = ({navigation}: Props) => {
         contentContainerStyle={{padding: 20, paddingBottom: 60}}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 14}}>
-          <TVFocusable onPress={() => navigation.goBack()} borderRadius={22} style={{padding: 8, marginRight: 8}}>
+        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14}}>
+          <TVFocusable onPress={() => navigation.goBack()} borderRadius={22} style={{padding: 8, width: 42}}>
             <MaterialIcons name="arrow-back" size={26} color={colors.onBackground} />
           </TVFocusable>
-          <Text style={{color: colors.onBackground, fontSize: 22, fontWeight: '800'}}>Manage profile</Text>
+          <Text style={{color: colors.onBackground, fontSize: 17, fontWeight: '700'}}>Manage profile</Text>
+          <View style={{width: 42}} />
         </View>
 
         <LinearGradient
@@ -281,7 +290,8 @@ const Profile = ({navigation}: Props) => {
           </Text>
         </LinearGradient>
 
-        <Text style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 6}}>Display name</Text>
+        <View style={{backgroundColor: '#151517', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.10)', padding: 16, marginBottom: 22}}>
+        <Text style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 6, letterSpacing: 0.6, textTransform: 'uppercase'}}>Display name</Text>
         <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 18}}>
           <TextInput
             value={name}
@@ -314,8 +324,8 @@ const Profile = ({navigation}: Props) => {
           </TVFocusable>
         </View>
 
-        <Text style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 8}}>Avatar colour</Text>
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24}}>
+        <Text style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 8, letterSpacing: 0.6, textTransform: 'uppercase'}}>Avatar colour</Text>
+        <View style={{flexDirection: 'row', flexWrap: 'wrap', marginBottom: 0}}>
           {AVATAR_COLORS.map(c => (
             <TVFocusable
               key={c}
@@ -338,10 +348,14 @@ const Profile = ({navigation}: Props) => {
           ))}
         </View>
 
+        </View>
+
+        <View style={{backgroundColor: '#151517', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.10)', overflow: 'hidden'}}>
         {isAdmin && row('admin-panel-settings', 'Admin Panel', () => navigation.navigate('AdminPanel'), '#ff6b73')}
         {row('support-agent', 'Support group', () => Linking.openURL(socialLinks.telegram))}
         {!isTV && row('tv', 'Sign in on a TV', () => setTvScanOpen(true))}
-        {row('logout', 'Sign out', confirmSignOut)}
+        {row('logout', 'Sign out', confirmSignOut, '#ff6b73')}
+        </View>
         {tvScanOpen && <TvLinkScanner onClose={() => setTvScanOpen(false)} />}
       </ScrollView>
     </TVFocusGuide>

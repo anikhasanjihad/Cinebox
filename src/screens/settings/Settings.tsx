@@ -350,18 +350,37 @@ const Settings = ({navigation}: Props) => {
 
             {/* Content provider section */}
             <AnimatedSection delay={100}>
+              <SettingsSection title="Account">
+                <SettingsRow
+                  hasTVPreferredFocus={isTV && installedProviders.length === 0}
+                  title={profile?.display_name || 'Profile'}
+                  description={authUser?.email ?? 'Manage your account'}
+                  icon="account-circle-outline"
+                  divider={isAdmin}
+                  onPress={() => navigation.navigate('Profile')}
+                />
+                {isAdmin && (
+                  <SettingsRow
+                    title="Admin Panel"
+                    description="Add and manage servers"
+                    icon="shield-crown-outline"
+                    divider={false}
+                    onPress={() => navigation.navigate('AdminPanel')}
+                  />
+                )}
+              </SettingsSection>
               <View className="mb-6">
                 <AppText
-                  role="labelLarge"
-                  className="mb-3"
-                  style={{color: colors.onSurfaceVariant}}>
+                  role="labelMedium"
+                  className="mb-2 ml-4"
+                  style={{color: colors.onSurfaceVariant, letterSpacing: 0.6, textTransform: 'uppercase'}}>
                   Server
                 </AppText>
                 <View
                   style={{
-                    backgroundColor: colors.background,
-                    borderColor: colors.outlineVariant,
-                    borderRadius: 24,
+                    backgroundColor: '#151517',
+                    borderColor: 'rgba(255,255,255,0.10)',
+                    borderRadius: 16,
                     borderWidth: 1,
                     height: 116,
                     justifyContent: 'center',
@@ -390,25 +409,6 @@ const Settings = ({navigation}: Props) => {
                   </ScrollView>
                 </View>
               </View>
-              <SettingsSection title="Account">
-                <SettingsRow
-                  hasTVPreferredFocus={isTV && installedProviders.length === 0}
-                  title={profile?.display_name || 'Profile'}
-                  description={authUser?.email ?? 'Manage your account'}
-                  icon="account-circle-outline"
-                  divider={isAdmin}
-                  onPress={() => navigation.navigate('Profile')}
-                />
-                {isAdmin && (
-                  <SettingsRow
-                    title="Admin Panel"
-                    description="Add and manage servers"
-                    icon="shield-crown-outline"
-                    divider={false}
-                    onPress={() => navigation.navigate('AdminPanel')}
-                  />
-                )}
-              </SettingsSection>
             </AnimatedSection>
 
             {/* Network Section */}

@@ -11,7 +11,10 @@ interface SettingsSectionProps {
 
 const SettingsSection = ({title, children}: SettingsSectionProps) => (
   <View className="mb-6">
-    <AppText role="labelLarge" className="mb-3 text-m3-on-surface-variant">
+    <AppText
+      role="labelMedium"
+      className="mb-2 ml-4 text-m3-on-surface-variant"
+      style={{letterSpacing: 0.6, textTransform: 'uppercase'}}>
       {title}
     </AppText>
     <Surface level="low" className={isTV ? undefined : 'overflow-hidden'}>

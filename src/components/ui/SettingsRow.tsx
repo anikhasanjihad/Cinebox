@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {ReactNode} from 'react';
-import {findNodeHandle, Platform, Pressable, View} from 'react-native';
+import {findNodeHandle, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import {TVFocusable} from '../tv';
@@ -9,6 +9,14 @@ import {rippleColor} from './rippleColor';
 
 import useTVNavigationStore from '../../lib/zustand/tvNavigationStore';
 import {useSafeIsNavFocused} from '../../lib/tv/useTVNavFocusMemory';
+
+// iOS Settings style: each icon sits in a small coloured rounded tile.
+const TILE_COLORS = ['#E50914', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#5E5CE6', '#FF375F'];
+const tileColor = (key: string) => {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return TILE_COLORS[h % TILE_COLORS.length];
+};
 
 interface SettingsRowProps {
   title: string;
@@ -59,23 +67,39 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(({
 
   const renderContent = (isFocused: boolean) => (
     <View
-      className="min-h-16 flex-row items-center px-4 py-3"
+      className="min-h-14 flex-row items-center px-4 py-2.5"
       style={{
         backgroundColor: isFocused
           ? colors.surfaceContainerHighest
           : 'transparent',
         borderRadius: isFocused ? 12 : 0,
-        borderBottomColor: divider ? colors.outlineVariant : 'transparent',
-        borderBottomWidth: divider ? 1 : 0,
       }}>
+      {divider && !isFocused ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: icon ? 60 : 16,
+            right: 0,
+            bottom: 0,
+            height: StyleSheet.hairlineWidth,
+            backgroundColor: 'rgba(255,255,255,0.12)',
+          }}
+        />
+      ) : null}
       {icon ? (
         <View
-          className="mr-4 h-10 w-10 items-center justify-center rounded-full"
-          style={{backgroundColor: colors.secondaryContainer}}>
+          className="mr-3.5 items-center justify-center"
+          style={{
+            backgroundColor: tileColor(icon),
+            borderRadius: 8,
+            height: 32,
+            width: 32,
+          }}>
           <MaterialCommunityIcons
             name={icon}
-            size={21}
-            color={colors.onSecondaryContainer}
+            size={19}
+            color="#FFFFFF"
             pointerEvents="none"
           />
         </View>

@@ -81,13 +81,13 @@ const DownloadLocationPreference = ({
         />
         <SettingsRow
           title="Reset download location"
-          description={isTV ? 'Use CineHub app storage' : 'Choose a folder again on the next download'}
+          description={'Keep downloads inside CineHub (app storage)'}
           divider={false}
           icon="restore"
           onPress={() => {
             settingsStorage.resetDownloadLocation();
             setDownloadLocation(
-              isTV ? getTVDefaultDownloadLocation().label! : 'Select a download folder',
+              getTVDefaultDownloadLocation().label!,
             );
             ToastAndroid.show(
               'Download location cleared',

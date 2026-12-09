@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, ViewProps} from 'react-native';
+import {StyleSheet, View, ViewProps} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 
@@ -17,12 +17,14 @@ const Surface = ({
   ...props
 }: SurfaceProps) => {
   const colors = useM3Colors();
+  // Glass look on the black Netflix/iOS background: slightly lifted tones with
+  // a faint white hairline, like frosted cards.
   const backgrounds: Record<SurfaceLevel, string> = {
-    lowest: colors.surfaceContainerLowest,
-    low: colors.surfaceContainerLow,
-    default: colors.surfaceContainer,
-    high: colors.surfaceContainerHigh,
-    highest: colors.surfaceContainerHighest,
+    lowest: '#0C0C0E',
+    low: '#151517',
+    default: '#1B1B1E',
+    high: '#222225',
+    highest: '#2B2B2F',
   };
 
   // This surface only paints a color, rounded corners and an optional border.
@@ -34,9 +36,9 @@ const Surface = ({
       style={[
         {
           backgroundColor: backgrounds[level],
-          borderRadius: isTV ? 24 : 20,
-          borderWidth: outlined ? 1 : 0,
-          borderColor: outlined ? colors.outline : undefined,
+          borderRadius: isTV ? 24 : 16,
+          borderWidth: outlined ? 1 : StyleSheet.hairlineWidth,
+          borderColor: outlined ? colors.outline : 'rgba(255,255,255,0.10)',
         },
         style,
       ]}

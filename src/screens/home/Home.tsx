@@ -5,7 +5,7 @@ import {
   beginUIInteraction,
   endUIInteraction,
 } from '../../lib/performance/idleWork';
-import {RefreshControl, ScrollView, View, Modal, Pressable} from 'react-native';
+import {Image, RefreshControl, ScrollView, View, Modal, Pressable} from 'react-native';
 import {FlashList} from '@shopify/flash-list';
 import Slider from '../../components/Slider';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
@@ -160,6 +160,13 @@ const Home = ({}: Props) => {
 
   React.useEffect(() => {
     setHeroes(heroPosts);
+    // Warm the image cache so the hero shows instantly on first load.
+    heroPosts.slice(0, 5).forEach(post => {
+      const uri = (post as {image?: string}).image;
+      if (uri) {
+        Image.prefetch(uri).catch(() => {});
+      }
+    });
   }, [heroPosts, setHeroes]);
 
   useFocusEffect(

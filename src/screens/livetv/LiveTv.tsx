@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -52,16 +53,18 @@ const ChannelCard = React.memo(
         focusBorderColor={focusBorderColor}
         style={{
           width,
-          backgroundColor: colors.surfaceContainerHigh,
-          borderColor: colors.outlineVariant,
-          borderRadius: 14,
-          borderWidth: 1,
+          backgroundColor: 'transparent',
+          borderRadius: 10,
+          borderWidth: 0,
           overflow: 'hidden',
         }}>
         <View
           style={{
             alignItems: 'center',
-            backgroundColor: colors.surfaceContainer,
+            backgroundColor: '#1B1B1E',
+            borderColor: 'rgba(255,255,255,0.10)',
+            borderRadius: 10,
+            borderWidth: StyleSheet.hairlineWidth,
             height: width * 0.62,
             justifyContent: 'center',
             padding: 10,
@@ -101,11 +104,11 @@ const ChannelCard = React.memo(
             </AppText>
           </View>
         </View>
-        <View style={{paddingHorizontal: 10, paddingVertical: 9}}>
+        <View style={{paddingHorizontal: 2, paddingTop: 8, paddingBottom: 2}}>
           <AppText
-            role="labelLargeEmphasized"
+            role="labelLarge"
             numberOfLines={2}
-            style={{color: colors.onSurface, minHeight: 36}}>
+            style={{color: colors.onSurface, minHeight: 34}}>
             {channel.name}
           </AppText>
         </View>
@@ -140,12 +143,12 @@ const SectionRow = React.memo(
             flexDirection: 'row',
             gap: 8,
             marginBottom: 10,
-            paddingLeft: isTV ? 12 : 6,
+            paddingLeft: isTV ? 12 : 16,
           }}>
           <AppText
             role="titleLargeEmphasized"
             numberOfLines={1}
-            style={{color: colors.onBackground, flexShrink: 1}}>
+            style={{color: colors.onBackground, flexShrink: 1, fontSize: 19, fontWeight: '700', letterSpacing: -0.2}}>
             {section.name}
           </AppText>
           <AppText role="labelMedium" style={{color: colors.onSurfaceVariant}}>
@@ -162,8 +165,8 @@ const SectionRow = React.memo(
           windowSize={5}
           contentContainerStyle={{
             gap: 10,
-            paddingLeft: isTV ? 12 : 6,
-            paddingRight: isTV ? 48 : 6,
+            paddingLeft: isTV ? 12 : 16,
+            paddingRight: isTV ? 48 : 16,
           }}
           renderItem={({item, index}) => (
             <ChannelCard
@@ -343,7 +346,7 @@ const LiveTv = () => {
         paddingTop: isTV ? 0 : insets.top,
       }}>
       <StatusBar />
-      <View style={{flex: 1, paddingHorizontal: 6}}>
+      <View style={{flex: 1, paddingHorizontal: 0}}>
         <View
           style={{
             alignItems: 'center',
@@ -351,12 +354,12 @@ const LiveTv = () => {
             justifyContent: 'space-between',
             marginBottom: 12,
             marginTop: isTV ? 16 : 22,
-            paddingLeft: isTV ? 12 : 6,
-            paddingRight: isTV ? 48 : 6,
+            paddingLeft: isTV ? 12 : 16,
+            paddingRight: isTV ? 48 : 16,
           }}>
           <AppText
             role="headlineLargeEmphasized"
-            style={{color: colors.onBackground}}>
+            style={{color: colors.onBackground, fontWeight: '800'}}>
             Live TV
           </AppText>
           <TVFocusable
@@ -385,12 +388,12 @@ const LiveTv = () => {
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: colors.surfaceContainerHigh,
-              borderRadius: 26,
+              backgroundColor: 'rgba(118,118,128,0.24)',
+              borderRadius: 12,
               flexDirection: 'row',
-              height: isTV ? 52 : 48,
+              height: isTV ? 52 : 42,
               marginBottom: 16,
-              marginHorizontal: isTV ? 12 : 6,
+              marginHorizontal: isTV ? 12 : 16,
               paddingHorizontal: 14,
             }}>
             <MaterialCommunityIcons name="magnify" size={22} color={colors.onSurfaceVariant} />

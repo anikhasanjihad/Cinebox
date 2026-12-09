@@ -1,0 +1,147 @@
+name: Build CineHub APK
+
+# Builds two APKs: CineHub-phone.apk (touch UI) and CineHub-tv.apk (Android TV / D-pad UI).
+# Run it from: GitHub → Actions → "Build CineHub APK" → Run workflow
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-cinehub-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.variant }} APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: phone
+            expo_tv: ''
+          - variant: tv
+            expo_tv: '1'
+    env:
+      CI: '1'
+      EXPO_TV: ${{ matrix.expo_tv }}
+      APP_VARIANT: ${{ matrix.variant }}
+      APP_BUILD_NUMBER: ${{ github.run_number }}
+      EXPO_NO_TELEMETRY: '1'
+    steps: 
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/*-rc* /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+          df -h /
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android CMake
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if sdkmanager --install 'cmake;3.22.1'; then break; fi
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep 10
+          done
+
+      # Use YOUR keystore if you saved it as repo secrets (recommended: updates
+      # install over old versions). Otherwise a one-off keystore is generated.
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          STORE="$RUNNER_TEMP/cinehub.keystore"
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$STORE"
+            SP="$KEYSTORE_PASSWORD"; KA="$KEY_ALIAS"; KP="$KEY_PASSWORD"
+            echo "Using keystore from repository secrets"
+          else
+            SP="$(openssl rand -hex 12)"; KA="cinehub"; KP="$SP"
+            keytool -genkeypair -v -keystore "$STORE" -storepass "$SP" -keypass "$KP" \
+              -alias "$KA" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=CineHub, OU=CineHub, O=CineHub, C=US"
+            echo "::warning::No keystore secrets found - generated a temporary key. Updates will NOT install over older builds. See README."
+          fi
+          echo "::add-mask::$SP"
+          echo "MYAPP_UPLOAD_STORE_FILE=$STORE" >> "$GITHUB_ENV"
+          echo "MYAPP_UPLOAD_STORE_PASSWORD=$SP" >> "$GITHUB_ENV"
+          echo "MYAPP_UPLOAD_KEY_ALIAS=$KA" >> "$GITHUB_ENV"
+          echo "MYAPP_UPLOAD_KEY_PASSWORD=$KP" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Generate native Android project
+        run: npm run build:sandbox && npx expo prebuild --platform android --clean --no-install
+
+      - name: Build release APK
+        run: |
+          set -euo pipefail
+          chmod +x android/gradlew
+          cd android
+          ./gradlew :app:assembleRelease --build-cache --no-daemon --max-workers=2 --console=plain --stacktrace \
+            '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m -XX:+UseSerialGC' \
+            -Pkotlin.compiler.execution.strategy=in-process -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+
+      # Guard against the "installs but freezes on open" bug: a 32-bit-only
+      # phone (e.g. Galaxy A13) loads lib/armeabi-v7a, so every core React
+      # Native library present for arm64 must be present for armeabi-v7a too.
+      - name: Verify APK ships both ABIs
+        run: |
+          set -euo pipefail
+          APK="$(find android/app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -n 1)"
+          unzip -Z1 "$APK" > "$RUNNER_TEMP/apk-files.txt"
+          missing=0
+          for lib in $(grep -E '^lib/arm64-v8a/(libreactnative|libhermes[a-z_]*|libjsi|libfbjni|libappmodules|libreact_featureflagsjni)\.so$' "$RUNNER_TEMP/apk-files.txt" | sed 's#lib/arm64-v8a/##'); do
+            if ! grep -qx "lib/armeabi-v7a/$lib" "$RUNNER_TEMP/apk-files.txt"; then
+              echo "::error::$lib is missing for armeabi-v7a (32-bit phones will freeze on launch)"
+              missing=1
+            fi
+          done
+          grep -q '^lib/armeabi-v7a/' "$RUNNER_TEMP/apk-files.txt" || { echo "::error::No armeabi-v7a libs in APK"; missing=1; }
+          exit $missing
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          node scripts/collect-action-build.cjs apk "$GITHUB_WORKSPACE/dist/CineHub-${{ matrix.variant }}.apk"
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineHub-${{ matrix.variant }}-apk
+          path: dist/CineHub-${{ matrix.variant }}.apk
+          retention-days: 30
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}-${{ matrix.variant }}
+          name: CineHub ${{ matrix.variant }} build ${{ github.run_number }}
+          files: dist/CineHub-${{ matrix.variant }}.apk

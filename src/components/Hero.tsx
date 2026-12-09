@@ -20,6 +20,7 @@ import {
   View,
   findNodeHandle,
   Keyboard,
+  useWindowDimensions,
 } from 'react-native';
 import {extractImageAccent} from '../lib/imageAccent';
 import LinearGradient from 'react-native-linear-gradient';
@@ -97,7 +98,12 @@ const extractHeroAccentColor = async (
   return accent ? mixHex(accent, '#FFFFFF', 0.72) : undefined;
 };
 
-const HERO_HEIGHT = 410;
+// Hero scales with the screen so it never shrinks on tall phones, tablets or TVs.
+const heroHeightFor = (winHeight: number, winWidth: number, topInset: number) => {
+  const landscape = winWidth > winHeight;
+  const base = landscape ? winHeight * 0.78 : winHeight * 0.64;
+  return Math.round(Math.min(Math.max(base + topInset * 0.5, 420), landscape ? 720 : 680));
+};
 const HERO_CONTENT_BOTTOM = 22;
 const MIN_POSTER_HEIGHT = 110;
 
@@ -359,6 +365,8 @@ const Hero = memo(
     // The poster fills the space between the top buttons and the title block.
     // It is left out when that space is too small to show it well.
     const [contentHeight, setContentHeight] = useState(0);
+    const {width: winWidth, height: winHeight} = useWindowDimensions();
+    const HERO_HEIGHT = heroHeightFor(winHeight, winWidth, insets.top);
     // Poster mode also uses a smaller logo and title to leave it more room.
     const posterTop = insets.top + 8;
     const posterBottom = HERO_CONTENT_BOTTOM + contentHeight + 10;
@@ -515,8 +523,8 @@ const Hero = memo(
         <View
           style={{
             backgroundColor: colors.surfaceContainerLow,
-            borderBottomLeftRadius: 28,
-            borderBottomRightRadius: 28,
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
             height: HERO_HEIGHT,
             overflow: 'hidden',
           }}>
@@ -572,12 +580,12 @@ const Hero = memo(
 
           <LinearGradient
             colors={[
-              'rgba(0,0,0,0.2)',
-              'rgba(0,0,0,0.08)',
-              'rgba(0,0,0,0.72)',
+              'rgba(0,0,0,0.35)',
+              'rgba(0,0,0,0.05)',
+              'rgba(0,0,0,0.6)',
               colors.background,
             ]}
-            locations={[0, 0.28, 0.7, 1]}
+            locations={[0, 0.3, 0.72, 1]}
             style={{position: 'absolute', inset: 0}}
           />
           {showPoster ? (
@@ -738,37 +746,17 @@ const Hero = memo(
                 ) : null}
 
                 {genres.length > 0 ? (
-                  <View
+                  <AppText
+                    role={posterLike ? 'labelMedium' : 'labelLarge'}
+                    numberOfLines={1}
                     style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      gap: 8,
-                      justifyContent: 'center',
+                      color: 'rgba(255,255,255,0.88)',
+                      letterSpacing: 0.2,
                       marginTop: posterLike ? 6 : 10,
+                      textAlign: 'center',
                     }}>
-                    {genres.map((genre: string) => (
-                      <View
-                        key={genre}
-                        style={{
-                          backgroundColor: 'rgba(32, 28, 28, 0.82)',
-                          borderColor: 'rgba(255,255,255,0.24)',
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          paddingHorizontal: posterLike ? 8 : 10,
-                          paddingVertical: posterLike ? 3 : 6,
-                        }}>
-                        <AppText
-                          role={
-                            posterLike
-                              ? 'labelSmallEmphasized'
-                              : 'labelMediumEmphasized'
-                          }
-                          style={{color: '#FFFFFF'}}>
-                          {genre}
-                        </AppText>
-                      </View>
-                    ))}
-                  </View>
+                    {genres.slice(0, 4).join('  \u2022  ')}
+                  </AppText>
                 ) : null}
               </Animated.View>
             ) : null}
@@ -784,11 +772,11 @@ const Hero = memo(
                 ref={watchNowRef}
                 onLayout={updateWatchNowNode}
                 variant="filled"
-                containerColor={searchButtonColor}
-                contentColor={getReadableContentColor(searchButtonColor)}
+                containerColor="#FFFFFF"
+                contentColor="#000000"
                 nextFocusUp={hamburgerNode ?? undefined}
                 onPress={openDetails}>
-                Watch now
+                {'\u25B6  Play'}
               </Button>
             </View>
             {error && !heroData ? (
