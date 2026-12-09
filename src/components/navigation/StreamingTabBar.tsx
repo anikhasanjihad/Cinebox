@@ -6,6 +6,7 @@ import {
   View,
   findNodeHandle,
 } from 'react-native';
+import {BlurView} from 'expo-blur';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {settingsStorage} from '../../lib/storage';
@@ -255,7 +256,11 @@ const StreamingTabBar = ({
   return (
     <View
       style={{
-        backgroundColor: isNavigationRail ? colors.surfaceContainerHigh : '#000000',
+        // Bottom bar is frosted glass (iOS style): blur + faint dark tint.
+        backgroundColor: isNavigationRail
+          ? colors.surfaceContainerHigh
+          : 'rgba(10,10,10,0.72)',
+        overflow: 'hidden',
         borderRightColor: isNavigationRail ? colors.outlineVariant : undefined,
         borderRightWidth: isNavigationRail ? StyleSheet.hairlineWidth : 0,
         // iOS tab bars are separated from the content by a hairline.
@@ -270,6 +275,14 @@ const StreamingTabBar = ({
         paddingTop: isNavigationRail ? Math.max(insets.top, 16) : 6,
         width: isNavigationRail ? 96 + insets.left : undefined,
       }}>
+      {!isNavigationRail && (
+        <BlurView
+          pointerEvents="none"
+          intensity={60}
+          tint="dark"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       <View
         style={{
           alignItems: isNavigationRail ? 'center' : undefined,
