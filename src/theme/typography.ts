@@ -13,15 +13,16 @@ const brand = (
 ): TypographyToken => {
   const bold = emphasized && fontSize >= 28;
   return {
+    // Reel: emphasized headlines use Sora; body text stays Inter.
     fontFamily: bold
-      ? 'Inter_700Bold'
+      ? 'Sora_700Bold'
       : emphasized
-        ? 'Inter_500Medium'
+        ? 'Sora_600SemiBold'
         : 'Inter_400Regular',
     fontSize,
     lineHeight,
     letterSpacing: fontSize >= 36 ? -0.8 : fontSize >= 28 ? -0.5 : -0.3,
-    fontWeight: bold ? '700' : emphasized ? '500' : '400',
+    fontWeight: bold ? '700' : emphasized ? '600' : '400',
   };
 };
 

@@ -469,8 +469,13 @@ const Library = () => {
 
   const renderLibraryCard = ({item, index}: {item: WatchListItem; index: number}) => {
     const isTopRow = index < numColumns;
+    // Watchlist Wall: every other column sits lower, like bricks on a wall.
+    const wallOffset =
+      !isTV && numColumns > 1 && index % numColumns % 2 === 1 ? 22 : 0;
     return (
+      <View style={{marginTop: wallOffset}}>
       <MediaPosterCard
+        borderRadius={16}
         ref={index === 0 ? firstCardRef : undefined}
         onLayout={index === 0 ? updateFirstCardNode : undefined}
         title={item.title}
@@ -497,6 +502,7 @@ const Library = () => {
         onPress={() => handleCardPress(item)}
         onLongPress={() => handleCardLongPress(item)}
       />
+      </View>
     );
   };
 

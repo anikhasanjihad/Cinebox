@@ -234,7 +234,7 @@ const ContentOverview = ({
             <View
               style={{
                 aspectRatio: 2 / 3,
-                borderRadius: 12,
+                borderRadius: 18,
                 elevation: 12,
                 height: '100%',
                 overflow: 'hidden',
@@ -244,6 +244,42 @@ const ContentOverview = ({
                 resizeMode="cover"
                 resizeMethod="resize"
                 style={{height: '100%', width: '100%'}}
+              />
+              {/* Ticket stub: perforation line with a notch on each side. */}
+              <View
+                style={{
+                  borderColor: 'rgba(244,239,230,0.55)',
+                  borderStyle: 'dashed',
+                  borderTopWidth: 1.5,
+                  left: 14,
+                  position: 'absolute',
+                  right: 14,
+                  top: '72%',
+                }}
+              />
+              <View
+                style={{
+                  backgroundColor: colors.background,
+                  borderRadius: 10,
+                  height: 20,
+                  left: -10,
+                  position: 'absolute',
+                  top: '72%',
+                  marginTop: -10,
+                  width: 20,
+                }}
+              />
+              <View
+                style={{
+                  backgroundColor: colors.background,
+                  borderRadius: 10,
+                  height: 20,
+                  position: 'absolute',
+                  right: -10,
+                  top: '72%',
+                  marginTop: -10,
+                  width: 20,
+                }}
               />
             </View>
           </View>
@@ -305,7 +341,7 @@ const ContentOverview = ({
         {(normalizedRating || metadata.length > 0) ? (
           <View style={{alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginTop: 12}}>
             {normalizedRating ? (
-              <AppText role="labelLargeEmphasized" style={{color: '#46d369', marginRight: 10}}>
+              <AppText role="labelLargeEmphasized" style={{color: '#F2C46D', marginRight: 10}}>
                 {'\u2605 ' + normalizedRating}
               </AppText>
             ) : null}
@@ -337,9 +373,23 @@ const ContentOverview = ({
           />
         </View>
 
-        <AppText role="labelMediumEmphasized" numberOfLines={1} style={{color: colors.primary, marginTop: 6}}>
-          {providerName}
-        </AppText>
+        <View style={{alignItems: 'center', flexDirection: 'row', gap: 6, marginTop: 6}}>
+          <View
+            style={{
+              borderBottomColor: 'transparent',
+              borderBottomWidth: 4,
+              borderLeftColor: colors.primary,
+              borderLeftWidth: 7,
+              borderTopColor: 'transparent',
+              borderTopWidth: 4,
+              height: 0,
+              width: 0,
+            }}
+          />
+          <AppText role="labelMediumEmphasized" numberOfLines={1} style={{color: colors.primary, flexShrink: 1}}>
+            {providerName}
+          </AppText>
+        </View>
 
         {synopsisLoading ? (
           <View style={{gap: 7, marginTop: 12}}>

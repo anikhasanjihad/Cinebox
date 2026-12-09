@@ -238,7 +238,12 @@ export class SettingsStorage {
 
   // Theme settings
   getPrimaryColor(): string {
-    return mainStorage.getString(SettingsKeys.PRIMARY_COLOR) || '#FF4457';
+    const saved = mainStorage.getString(SettingsKeys.PRIMARY_COLOR);
+    // Move people still on the old default red to Reel coral.
+    if (!saved || saved.toUpperCase() === '#E50914') {
+      return '#FF4457';
+    }
+    return saved;
   }
 
   setPrimaryColor(color: string): void {

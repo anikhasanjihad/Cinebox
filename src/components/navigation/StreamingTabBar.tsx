@@ -102,6 +102,24 @@ const StreamingTabButton = ({
         }}>
         {({focused}) => (
           <>
+            {isFocused ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  borderBottomColor: 'transparent',
+                  borderBottomWidth: 7,
+                  borderLeftColor: REEL_ACCENT,
+                  borderLeftWidth: 10,
+                  borderTopColor: 'transparent',
+                  borderTopWidth: 7,
+                  height: 0,
+                  left: 2,
+                  position: 'absolute',
+                  top: 13,
+                  width: 0,
+                }}
+              />
+            ) : null}
             <View
               pointerEvents="none"
               style={{

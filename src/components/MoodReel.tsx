@@ -146,6 +146,8 @@ const MoodReel = ({apiKey}: {apiKey: string}) => {
               accessibilityLabel={`${item.label} mood`}
               accessibilityState={{selected}}
               onPress={() => setMoodId(item.id)}
+              // TV: moving the D-pad over a mood switches the spotlight at once.
+              onFocus={isTV ? () => setMoodId(item.id) : undefined}
               borderRadius={22}
               focusScale={1.06}
               style={{
@@ -188,7 +190,7 @@ const MoodReel = ({apiKey}: {apiKey: string}) => {
             resizeMode="cover"
             style={{
               height: '100%',
-              opacity: 0.28,
+              opacity: isTV ? 0.45 : 0.28,
               position: 'absolute',
               width: '100%',
             }}

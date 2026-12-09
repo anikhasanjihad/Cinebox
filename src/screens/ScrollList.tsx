@@ -36,6 +36,8 @@ const LIST_POSTER_HEIGHT = 100;
 const GRID_SCREEN_PADDING = 16;
 const GRID_ITEM_MARGIN = 12;
 const GRID_POSTER_ASPECT_RATIO = GRID_POSTER_HEIGHT / GRID_POSTER_WIDTH;
+// Reel masonry: poster heights (as a multiple of width) cycle so columns stagger.
+const MASONRY_RATIOS = [1.5, 1.3, 1.62, 1.38];
 
 const ScrollListCard = memo(({
   item,
@@ -43,6 +45,7 @@ const ScrollListCard = memo(({
   gridPosterWidth,
   dominantRatio,
   hasTVPreferredFocus,
+  staggerIndex,
   onPress,
   onTVFocus,
 }: {
@@ -51,6 +54,8 @@ const ScrollListCard = memo(({
   gridPosterWidth: number;
   dominantRatio: number;
   hasTVPreferredFocus: boolean;
+  /** Set only in masonry mode; picks this card's staggered height. */
+  staggerIndex?: number;
   onPress: () => void;
   onTVFocus?: () => void;
 }) => {
@@ -91,11 +96,16 @@ const ScrollListCard = memo(({
   );
 
   const itemRatio = parseAspectRatio(item.aspectRatio, dominantRatio);
-  const cardHeight = Math.round(gridPosterWidth / itemRatio);
+  const cardHeight =
+    staggerIndex !== undefined && itemRatio < 0.85
+      ? Math.round(
+          gridPosterWidth * MASONRY_RATIOS[staggerIndex % MASONRY_RATIOS.length],
+        )
+      : Math.round(gridPosterWidth / itemRatio);
   const activeBorderRadius =
     typeof item.borderRadius === 'number' && item.borderRadius >= 0
       ? item.borderRadius
-      : 10;
+      : 16;
   const rawTag =
     item.cornerTag ??
     item.tag ??
@@ -262,6 +272,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
   const gridPosterWidth =
     Math.floor(gridAvailableWidth / gridColumns) - GRID_ITEM_MARGIN * 2;
   const numColumns = viewType === 1 ? gridColumns : 1;
+  const useMasonry = viewType === 1 && !isTV && !isLandscapeCatalog;
 
   const isSearch = Boolean(route.params?.isSearch);
   const activeProviderValue = providerValue || provider?.value || '';
@@ -416,7 +427,8 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
           }
           data={listData}
           numColumns={numColumns}
-          key={`view-type-${viewType}-${numColumns}-${Math.round(dominantRatio * 100)}`}
+          masonry={useMasonry}
+          key={`view-type-${viewType}-${numColumns}-${useMasonry}-${Math.round(dominantRatio * 100)}`}
           contentContainerStyle={{ paddingBottom: 80 }}
           keyExtractor={(item, i) =>
             'isSkeleton' in item ? item.id : `${item.title}-${i}`
@@ -432,6 +444,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
                 viewType={viewType}
                 gridPosterWidth={gridPosterWidth}
                 dominantRatio={dominantRatio}
+                staggerIndex={useMasonry ? index : undefined}
                 hasTVPreferredFocus={isTV && index === 0 && !initialCardFocused}
                 onTVFocus={initialCardFocused ? undefined : markInitialCardFocused}
                 onPress={() =>

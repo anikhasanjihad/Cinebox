@@ -132,7 +132,15 @@ module.exports = () => {
         launchMode: 'most-recent',
       },
     ],
-    'expo-font',
+    [
+      'expo-font',
+      {
+        fonts: [
+          './assets/fonts/Sora_600SemiBold.ttf',
+          './assets/fonts/Sora_700Bold.ttf',
+        ],
+      },
+    ],
     'expo-status-bar',
     ...(IS_TV
       ? [
