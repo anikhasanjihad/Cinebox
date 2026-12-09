@@ -184,10 +184,14 @@ const Profile = ({navigation}: Props) => {
   ) => (
     <TVFocusable
       onPress={onPress}
-      borderRadius={0}
+      borderRadius={isTV ? 12 : 0}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
+        // TV: inset rows so the focus ring is not cut by the card corners.
+        marginHorizontal: isTV ? 6 : 0,
+        marginVertical: isTV ? 3 : 0,
+        borderRadius: isTV ? 12 : 0,
         paddingHorizontal: 16,
         paddingVertical: 15,
         backgroundColor: 'transparent',
