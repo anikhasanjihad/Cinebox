@@ -35,12 +35,12 @@ export const parseDownloadLocation = (
   storedValue?: string | null,
 ): DownloadLocationConfig | null => {
   if (!storedValue) {
-    return Platform.isTV ? getTVDefaultDownloadLocation() : null;
+    return getTVDefaultDownloadLocation();
   }
 
   if (!storedValue.startsWith(DOWNLOAD_LOCATION_PREFIX)) {
     if (Platform.OS === 'android') {
-      return Platform.isTV ? getTVDefaultDownloadLocation() : null;
+      return getTVDefaultDownloadLocation();
     }
     return {
       type: 'path',
@@ -60,7 +60,7 @@ export const parseDownloadLocation = (
 
     if (parsed.type === 'path' && parsed.path &&
         (Platform.OS !== 'android' ||
-          (Platform.isTV && parsed.path === getTVDefaultDownloadLocation().path))) {
+          parsed.path === getTVDefaultDownloadLocation().path)) {
       return {
         type: 'path',
         path: parsed.path,
@@ -71,7 +71,7 @@ export const parseDownloadLocation = (
     console.log('Failed to parse download location:', error);
   }
 
-  return Platform.isTV ? getTVDefaultDownloadLocation() : null;
+  return getTVDefaultDownloadLocation();
 };
 
 export const isSafDownloadLocation = (
@@ -149,7 +149,7 @@ export const validateDownloadLocationAccess = async (
       return true;
     }
     if (Platform.OS === 'android' &&
-        (!Platform.isTV || location.path !== getTVDefaultDownloadLocation().path)) {
+        location.path !== getTVDefaultDownloadLocation().path) {
       return false;
     }
     if (!(await RNFS.exists(location.path))) {

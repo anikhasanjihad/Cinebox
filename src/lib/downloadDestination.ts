@@ -1,6 +1,6 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import * as FileSystem from 'expo-file-system/legacy';
-import {NativeModules, Platform} from 'react-native';
+import {NativeModules} from 'react-native';
 import {
   copyFileToSaf,
   DownloadLocationConfig,
@@ -235,7 +235,7 @@ export const finalizeDownloadOutput = async ({
   }
 
   if (!isSafDownloadLocation(location)) {
-    if (!Platform?.isTV || location.path !== getTVDefaultDownloadLocation().path) {
+    if (location.path !== getTVDefaultDownloadLocation().path) {
       throw new Error('SAF download location is required');
     }
     let directoryPath = location.path;
