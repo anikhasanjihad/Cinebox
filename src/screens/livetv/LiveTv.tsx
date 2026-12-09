@@ -52,8 +52,8 @@ const ChannelCard = React.memo(
         focusBorderColor={focusBorderColor}
         style={{
           width,
-          backgroundColor: colors.surfaceContainerHigh,
-          borderColor: colors.outlineVariant,
+          backgroundColor: '#1B1B1E',
+          borderColor: 'rgba(255,255,255,0.10)',
           borderRadius: 14,
           borderWidth: 1,
           overflow: 'hidden',

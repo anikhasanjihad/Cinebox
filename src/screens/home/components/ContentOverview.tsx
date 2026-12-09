@@ -118,7 +118,7 @@ const InfoAction = ({
         paddingHorizontal: 4,
         paddingVertical: 8,
       }}>
-      <MaterialCommunityIcons name={icon} size={30} color={colors.primary} />
+      <MaterialCommunityIcons name={icon} size={28} color="#FFFFFF" />
       <AppText
         role="labelMediumEmphasized"
         numberOfLines={2}
@@ -289,7 +289,7 @@ const ContentOverview = ({
                 onError={() => setLogoFailed(true)}
                 resizeMode="contain"
                 resizeMethod="resize"
-                style={{height: 64, width: 220}}
+                style={{height: 72, width: 240}}
               />
             ) : (
               <AppText
@@ -300,62 +300,46 @@ const ContentOverview = ({
               </AppText>
             )}
           </View>
-          {normalizedRating ? (
-            <View
-              style={{
-                alignItems: 'baseline',
-                flexDirection: 'row',
-                paddingBottom: 4,
-              }}>
-              <AppText
-                role="headlineMediumEmphasized"
-                style={{color: colors.onBackground}}>
-                {normalizedRating}
-              </AppText>
-              <AppText
-                role="titleMediumEmphasized"
-                style={{color: colors.onSurfaceVariant}}>
-                /10
-              </AppText>
-            </View>
-          ) : null}
         </View>
 
-        {metadata.length > 0 ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 7,
-              marginTop: 16,
-            }}>
-            {metadata.map(item => (
-              <CompactChip key={item} label={item} />
-            ))}
+        {(normalizedRating || metadata.length > 0) ? (
+          <View style={{alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginTop: 12}}>
+            {normalizedRating ? (
+              <AppText role="labelLargeEmphasized" style={{color: '#46d369', marginRight: 10}}>
+                {'\u2605 ' + normalizedRating}
+              </AppText>
+            ) : null}
+            <AppText role="labelLarge" style={{color: colors.onSurfaceVariant, flexShrink: 1}}>
+              {metadata.join('  \u2022  ')}
+            </AppText>
           </View>
         ) : null}
 
         <View
           style={{
-            alignItems: 'center',
             flexDirection: 'row',
-            justifyContent: 'space-between',
-            marginTop: 20,
+            justifyContent: 'flex-start',
+            marginHorizontal: -4,
+            marginTop: 14,
           }}>
-          <View style={{alignItems: 'center', flexDirection: 'row', flex: 1}}>
-            <AppText
-              role="titleLargeEmphasized"
-              style={{color: colors.onBackground, marginRight: 12}}>
-              Synopsis
-            </AppText>
-            <AppText
-              role="labelLargeEmphasized"
-              numberOfLines={1}
-              style={{color: colors.primary}}>
-              {providerName}
-            </AppText>
-          </View>
+          <InfoAction icon="magnify" label="Search" onPress={onSearchTitle} />
+          {onOpenStory ? null : trailerUrl ? (
+            <InfoAction
+              icon="movie-play-outline"
+              label="Trailer"
+              onPress={() => Linking.openURL(trailerUrl)}
+            />
+          ) : null}
+          <InfoAction
+            icon={inLibrary ? 'bookmark-check' : 'bookmark-plus-outline'}
+            label={inLibrary ? 'Saved' : 'Save'}
+            onPress={onToggleLibrary}
+          />
         </View>
+
+        <AppText role="labelMediumEmphasized" numberOfLines={1} style={{color: colors.primary, marginTop: 6}}>
+          {providerName}
+        </AppText>
 
         {synopsisLoading ? (
           <View style={{gap: 7, marginTop: 12}}>
@@ -400,26 +384,6 @@ const ContentOverview = ({
           </TVFocusable>
         ) : null}
 
-        <View
-          style={{
-            flexDirection: 'row',
-            marginHorizontal: -4,
-            marginTop: 18,
-          }}>
-          <InfoAction icon="magnify" label="Search" onPress={onSearchTitle} />
-          {onOpenStory ? null : trailerUrl ? (
-            <InfoAction
-              icon="movie-play-outline"
-              label="Trailer"
-              onPress={() => Linking.openURL(trailerUrl)}
-            />
-          ) : null}
-          <InfoAction
-            icon={inLibrary ? 'bookmark-check' : 'bookmark-plus-outline'}
-            label={inLibrary ? 'Saved' : 'Save'}
-            onPress={onToggleLibrary}
-          />
-        </View>
       </View>
     </View>
   );

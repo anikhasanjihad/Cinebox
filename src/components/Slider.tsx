@@ -34,7 +34,7 @@ const saveRowOffset = (key: string, offset: number) => {
   if (rowOffsets.size > 120) rowOffsets.delete(rowOffsets.keys().next().value!);
 };
 
-const SliderSeparator = () => <View style={{width: 14}} />;
+const SliderSeparator = () => <View style={{width: 8}} />;
 
 // One memoized cell per post, so the press handler stays stable and
 // MediaPosterCard skips re-rendering when the list re-renders.
@@ -177,7 +177,7 @@ const Slider = ({
   return (
     <TVFocusGuide
       autoFocus={false}
-      style={{gap: 14, marginTop: 28, overflow: 'visible'}}>
+      style={{gap: 10, marginTop: 22, overflow: 'visible'}}>
       <View
         style={{
           alignItems: 'center',
@@ -190,6 +190,9 @@ const Slider = ({
           style={{
             color: colors.onBackground,
             flex: 1,
+            fontSize: 19,
+            fontWeight: '700',
+            letterSpacing: -0.2,
             marginRight: 12,
             minWidth: 0,
           }}
@@ -206,15 +209,15 @@ const Slider = ({
             focusBorderColor={focusBorderColor}
             style={{
               alignItems: 'center',
-              backgroundColor: colors.surfaceContainerHigh,
+              backgroundColor: 'transparent',
               borderRadius: 18,
               flexShrink: 0,
               justifyContent: 'center',
               minHeight: 36,
               // The chevron glyph has ~6dp of empty space on its right, so
               // less right padding makes both sides look even.
-              paddingLeft: 14,
-              paddingRight: 8,
+              paddingLeft: 8,
+              paddingRight: 0,
             }}>
             <View
               style={{
@@ -227,12 +230,12 @@ const Slider = ({
               <AppText
                 role="labelLargeEmphasized"
                 numberOfLines={1}
-                style={{color: colors.primary, marginRight: 2}}>
+                style={{color: colors.onSurfaceVariant, marginRight: 0}}>
                 See all
               </AppText>
               <MaterialCommunityIcons
                 name="chevron-right"
-                color={colors.primary}
+                color={colors.onSurfaceVariant}
                 size={18}
               />
             </View>
