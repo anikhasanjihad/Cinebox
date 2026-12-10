@@ -27,8 +27,8 @@ import TvLinkScanner from '../../components/TvLinkScanner';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Profile'>;
 
-const RED = '#FF4457';
-const AVATAR_COLORS = ['#FF4457', '#F5A623', '#46D369', '#2D9CDB', '#9B51E0', '#EB5757', '#00B8A9', '#8A8A8A'];
+const RED = '#E50914';
+const AVATAR_COLORS = ['#E50914', '#F5A623', '#46D369', '#2D9CDB', '#9B51E0', '#EB5757', '#00B8A9', '#8A8A8A'];
 
 export const Avatar = ({
   name,
@@ -43,13 +43,13 @@ export const Avatar = ({
   uri?: string | null;
 }) => {
   const [failed, setFailed] = useState(false);
-  const radius = size * 0.22;
+  const radius = size / 2;
   if (uri && !failed) {
     return (
       <Image
         source={{uri}}
         onError={() => setFailed(true)}
-        style={{width: size, height: size, borderRadius: radius, backgroundColor: '#222'}}
+        style={{width: size, height: size, borderRadius: radius, backgroundColor: '#222', borderWidth: size > 60 ? 2 : 1.5, borderColor: 'rgba(255,255,255,0.22)'}}
       />
     );
   }
@@ -59,6 +59,8 @@ export const Avatar = ({
         width: size,
         height: size,
         borderRadius: radius,
+        borderWidth: size > 60 ? 2 : 1.5,
+        borderColor: 'rgba(255,255,255,0.22)',
         backgroundColor: color || RED,
         alignItems: 'center',
         justifyContent: 'center',
@@ -225,7 +227,7 @@ const Profile = ({navigation}: Props) => {
         <LinearGradient
           colors={[`${color}55`, 'rgba(0,0,0,0)']}
           style={{borderRadius: 22, paddingVertical: 26, alignItems: 'center', marginBottom: 22}}>
-          <TVFocusable onPress={changePhoto} borderRadius={26} style={{borderRadius: 26}}>
+          <TVFocusable onPress={changePhoto} borderRadius={56} style={{borderRadius: 56}}>
             <View>
               <Avatar
                 name={profile?.display_name || user?.email}
@@ -257,7 +259,7 @@ const Profile = ({navigation}: Props) => {
           <Text style={{color: colors.onSurfaceVariant, fontSize: 14, marginTop: 2}}>{user?.email}</Text>
           <View style={{flexDirection: 'row', marginTop: 12}}>
             {isAdmin && (
-              <View style={{paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20, backgroundColor: 'rgba(255,68,87,0.18)', marginRight: 8}}>
+              <View style={{paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20, backgroundColor: 'rgba(229,9,20,0.18)', marginRight: 8}}>
                 <Text style={{color: '#ff6b73', fontWeight: '800', fontSize: 12, letterSpacing: 1}}>ADMIN</Text>
               </View>
             )}

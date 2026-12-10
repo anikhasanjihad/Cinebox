@@ -239,9 +239,9 @@ export class SettingsStorage {
   // Theme settings
   getPrimaryColor(): string {
     const saved = mainStorage.getString(SettingsKeys.PRIMARY_COLOR);
-    // Move people still on the old default red to Reel coral.
-    if (!saved || saved.toUpperCase() === '#E50914') {
-      return '#FF4457';
+    // Move people still on the old coral default to the OTT red.
+    if (!saved || saved.toUpperCase() === '#FF4457') {
+      return '#E50914';
     }
     return saved;
   }

@@ -41,6 +41,14 @@ const useThemeStore = create<Theme>()(
       name: 'theme-storage',
       //@ts-expect-error
       storage: createJSONStorage(() => storage),
+      // Move people still on the old coral accent to the OTT red.
+      merge: (persisted: unknown, current: Theme): Theme => {
+        const merged = {...current, ...(persisted as Partial<Theme>)};
+        if (merged.primary?.toUpperCase() === '#FF4457') {
+          merged.primary = '#E50914';
+        }
+        return merged;
+      },
     },
   ),
 );

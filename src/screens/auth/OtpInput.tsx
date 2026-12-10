@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import {isTV} from '../../lib/tv';
 
-const RED = '#FF4457';
+const RED = '#E50914';
 
 interface BoxProps {
   char: string;
@@ -61,7 +61,7 @@ const Box = ({char, active, invalid, width}: BoxProps) => {
     backgroundColor: interpolateColor(
       focus.value,
       [0, 1],
-      ['rgba(255,255,255,0.07)', 'rgba(255,68,87,0.14)'],
+      ['rgba(255,255,255,0.07)', 'rgba(229,9,20,0.14)'],
     ),
   }));
   const caretStyle = useAnimatedStyle(() => ({

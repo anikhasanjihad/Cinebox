@@ -16,7 +16,7 @@ import {isTV} from '../../lib/tv';
 const IOS_OUT = Easing.bezier(0.25, 0.46, 0.45, 0.94);
 const IOS_IN_OUT = Easing.bezier(0.42, 0, 0.58, 1);
 
-const RED = '#FF4457';
+const RED = '#E50914';
 const TITLE = 'CINEHUB';
 
 /** Total time the intro stays on screen before handing over to the form. */
@@ -138,7 +138,7 @@ const CinematicIntro = () => {
   return (
     <Animated.View
       pointerEvents="auto"
-      style={[StyleSheet.absoluteFill, {backgroundColor: '#0D0B14', zIndex: 50}, wrap]}>
+      style={[StyleSheet.absoluteFill, {backgroundColor: '#0B0B0B', zIndex: 50}, wrap]}>
       <Animated.View
         style={[StyleSheet.absoluteFill, {backgroundColor: RED}, flashStyle]}
       />
@@ -205,7 +205,7 @@ const CinematicIntro = () => {
 
         <Animated.View style={[{height: 4, marginTop: 14, borderRadius: 4, overflow: 'hidden'}, streakStyle]}>
           <LinearGradient
-            colors={['rgba(255,68,87,0)', RED, '#FF8A96', RED, 'rgba(255,68,87,0)']}
+            colors={['rgba(229,9,20,0)', RED, '#FF8A96', RED, 'rgba(229,9,20,0)']}
             start={{x: 0, y: 0}}
             end={{x: 1, y: 0}}
             style={StyleSheet.absoluteFill}

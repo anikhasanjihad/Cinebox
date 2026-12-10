@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Image, ScrollView, View} from 'react-native';
+import {Animated, Easing, Image, Pressable, ScrollView, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useQuery} from '@tanstack/react-query';
@@ -24,6 +24,9 @@ import Slider from './Slider';
 
 const GOLD = '#F2C46D';
 const SCALE = isTV ? 1.25 : 1;
+/** How many picks rotate in the Tonight's Pick card, and how long each stays. */
+const PICK_COUNT = 6;
+const SLIDE_MS = 5000;
 
 /** Small right-pointing play triangle, the app's signature mark. */
 const Triangle = ({size = 8, color}: {size?: number; color: string}) => (
@@ -81,15 +84,54 @@ const MoodReel = ({
   const posts = useTmdb ? tmdbPosts : serverPosts;
   const isLoading = useTmdb ? tmdbLoading : false;
 
-  // One pick per mood load, so it does not change on every re-render.
-  const pick = useMemo(
-    () => (posts.length ? posts[Math.floor(Math.random() * posts.length)] : null),
-    [posts],
-  );
-  const rest = useMemo(
-    () => posts.filter(post => post.link !== pick?.link),
-    [posts, pick],
-  );
+  // A shuffled handful of picks per mood load; the card slides through them.
+  const picks = useMemo(() => {
+    const pool = [...posts];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, PICK_COUNT);
+  }, [posts]);
+  const [pickIndex, setPickIndex] = useState(0);
+  const activeIndex = pickIndex < picks.length ? pickIndex : 0;
+  const pick = picks[activeIndex] ?? null;
+  const rest = useMemo(() => {
+    const others = posts.filter(
+      post => !picks.some(item => item.link === post.link),
+    );
+    return others.length >= 4 ? others : posts;
+  }, [posts, picks]);
+
+  // Restart from the first pick whenever a new set loads.
+  useEffect(() => {
+    setPickIndex(0);
+  }, [picks]);
+
+  // Auto-slide. The timer restarts after every change, so tapping a dot gives
+  // that pick a full interval before it moves on.
+  useEffect(() => {
+    if (picks.length < 2) {
+      return;
+    }
+    const timer = setTimeout(
+      () => setPickIndex((activeIndex + 1) % picks.length),
+      SLIDE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [picks.length, activeIndex]);
+
+  // Slide-in: the new pick glides in from the right while fading up.
+  const [slide] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    slide.setValue(0);
+    Animated.timing(slide, {
+      toValue: 1,
+      duration: 480,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [slide, activeIndex, picks]);
 
   const open = useCallback(
     (post: Post) => {
@@ -220,7 +262,21 @@ const MoodReel = ({
               width: '100%',
             }}
           />
-          <View style={{flexDirection: 'row', gap: 16, padding: 14}}>
+          <Animated.View
+            style={{
+              flexDirection: 'row',
+              gap: 16,
+              opacity: slide,
+              padding: 14,
+              transform: [
+                {
+                  translateX: slide.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [56, 0],
+                  }),
+                },
+              ],
+            }}>
             <Image
               source={{uri: pick.image}}
               resizeMode="cover"
@@ -282,7 +338,37 @@ const MoodReel = ({
                 <Triangle size={8 * SCALE} color={colors.onPrimary} />
               </View>
             </View>
-          </View>
+          </Animated.View>
+          {picks.length > 1 ? (
+            <View
+              style={{
+                alignItems: 'center',
+                flexDirection: 'row',
+                gap: 6,
+                justifyContent: 'center',
+                paddingBottom: 12,
+              }}>
+              {picks.map((item, index) => (
+                <Pressable
+                  key={item.link}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Show pick ${index + 1}`}
+                  focusable={false}
+                  hitSlop={8}
+                  onPress={() => setPickIndex(index)}
+                  style={{
+                    backgroundColor:
+                      index === activeIndex
+                        ? colors.primary
+                        : 'rgba(255,255,255,0.28)',
+                    borderRadius: 3,
+                    height: 6,
+                    width: index === activeIndex ? 20 : 6,
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
         </TVFocusable>
       ) : null}
 

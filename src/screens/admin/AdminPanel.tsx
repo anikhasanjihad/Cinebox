@@ -52,7 +52,7 @@ export const IOS = {
   label: '#FFFFFF',
   secondary: 'rgba(235,235,245,0.6)',
   tertiary: 'rgba(235,235,245,0.3)',
-  tint: '#FF4457',
+  tint: '#E50914',
   blue: '#0A84FF',
   green: '#34C759',
   orange: '#FF9F0A',

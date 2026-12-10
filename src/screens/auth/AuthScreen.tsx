@@ -89,7 +89,7 @@ const LightSweep = () => {
         style,
       ]}>
       <LinearGradient
-        colors={['rgba(255,68,87,0)', 'rgba(255,68,87,0.20)', 'rgba(255,68,87,0)']}
+        colors={['rgba(229,9,20,0)', 'rgba(229,9,20,0.20)', 'rgba(229,9,20,0)']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={StyleSheet.absoluteFill}
@@ -157,7 +157,7 @@ const MailHeader = ({email}: {email: string}) => {
               width: 64,
               height: 64,
               borderRadius: 32,
-              backgroundColor: 'rgba(255,68,87,0.18)',
+              backgroundColor: 'rgba(229,9,20,0.18)',
               alignItems: 'center',
               justifyContent: 'center',
             },

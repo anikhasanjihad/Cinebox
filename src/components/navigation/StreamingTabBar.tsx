@@ -7,6 +7,7 @@ import {
   findNodeHandle,
 } from 'react-native';
 import {BlurView} from 'expo-blur';
+import LinearGradient from 'react-native-linear-gradient';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {settingsStorage} from '../../lib/storage';
@@ -17,11 +18,11 @@ import {AnimatedTabIcon, type AnimatedTabIconName} from './AnimatedTabIcon';
 import {isTV} from '../../lib/tv/constants';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
-// Reel bottom bar: floating glass pill, cream active tab, muted inactive tabs,
-// and a small coral play-triangle under the active tab.
-const NETFLIX_ACTIVE = '#F4EFE6';
-const NETFLIX_INACTIVE = '#8E88A0';
-const REEL_ACCENT = '#FF4457';
+// Premium OTT bottom bar: floating dark-glass pill with a soft drop shadow, a
+// top light edge, a red-tinted pill behind the active tab and a glowing dot.
+const NETFLIX_ACTIVE = '#FFFFFF';
+const NETFLIX_INACTIVE = '#8C8C8C';
+const REEL_ACCENT = '#E50914';
 
 const TAB_ICONS: Record<string, AnimatedTabIconName> = {
   HomeStack: 'home',
@@ -203,11 +204,19 @@ const StreamingTabButton = ({
           alignItems: 'center',
           // Bottom bar follows iOS: no pill, the active tab is just tinted.
           // The side rail on big screens keeps its pill, like the iPad sidebar.
-          backgroundColor:
-            isFocused && isNavigationRail
+          backgroundColor: isNavigationRail
+            ? isFocused
               ? colors.secondaryContainer
+              : 'transparent'
+            : isFocused
+              ? 'rgba(229,9,20,0.20)'
               : 'transparent',
-          borderRadius: 16,
+          borderColor:
+            !isNavigationRail && isFocused
+              ? 'rgba(229,9,20,0.45)'
+              : 'transparent',
+          borderWidth: isNavigationRail ? 0 : StyleSheet.hairlineWidth,
+          borderRadius: isNavigationRail ? 16 : 17,
           height: 34,
           justifyContent: 'center',
           overflow: 'hidden',
@@ -232,15 +241,15 @@ const StreamingTabButton = ({
         <View
           pointerEvents="none"
           style={{
-            borderBottomColor: 'transparent',
-            borderBottomWidth: 4,
-            borderLeftColor: isFocused ? REEL_ACCENT : 'transparent',
-            borderLeftWidth: 7,
-            borderTopColor: 'transparent',
-            borderTopWidth: 4,
-            height: 0,
-            marginTop: 1,
-            width: 0,
+            backgroundColor: isFocused ? REEL_ACCENT : 'transparent',
+            borderRadius: 2,
+            height: 4,
+            marginTop: 2,
+            shadowColor: REEL_ACCENT,
+            shadowOffset: {width: 0, height: 0},
+            shadowOpacity: isFocused ? 0.9 : 0,
+            shadowRadius: 6,
+            width: 4,
           }}
         />
       ) : null}
@@ -290,21 +299,35 @@ const StreamingTabBar = ({
 
   return (
     <View
+      style={
+        isNavigationRail
+          ? undefined
+          : {
+              backgroundColor: '#0E0E0E',
+              borderRadius: 32,
+              elevation: 24,
+              marginBottom: Math.max(insets.bottom, 10),
+              marginHorizontal: 14,
+              shadowColor: '#000000',
+              shadowOffset: {width: 0, height: 10},
+              shadowOpacity: 0.6,
+              shadowRadius: 22,
+            }
+      }>
+    <View
       style={{
         // Phone: floating glass pill that hovers above the content. TV and
         // tablets keep the side rail.
         backgroundColor: isNavigationRail
           ? colors.surfaceContainerHigh
-          : 'rgba(22,19,32,0.78)',
+          : 'rgba(14,14,14,0.86)',
         overflow: 'hidden',
         borderRightColor: isNavigationRail ? colors.outlineVariant : undefined,
         borderRightWidth: isNavigationRail ? StyleSheet.hairlineWidth : 0,
-        borderColor: 'rgba(244,239,230,0.14)',
+        borderColor: 'rgba(255,255,255,0.12)',
         borderWidth: isNavigationRail ? 0 : StyleSheet.hairlineWidth,
-        borderRadius: isNavigationRail ? 0 : 28,
+        borderRadius: isNavigationRail ? 0 : 32,
         height: isNavigationRail ? '100%' : undefined,
-        marginBottom: isNavigationRail ? 0 : Math.max(insets.bottom, 10),
-        marginHorizontal: isNavigationRail ? 0 : 14,
         paddingBottom: isNavigationRail ? Math.max(insets.bottom, 12) : 6,
         paddingLeft: isNavigationRail ? insets.left : 6,
         paddingRight: isNavigationRail ? 4 : 6,
@@ -314,9 +337,18 @@ const StreamingTabBar = ({
       {!isNavigationRail && (
         <BlurView
           pointerEvents="none"
-          intensity={60}
+          intensity={70}
           tint="dark"
           style={StyleSheet.absoluteFill}
+        />
+      )}
+      {!isNavigationRail && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']}
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 0}}
+          style={{height: 1, left: 24, position: 'absolute', right: 24, top: 0}}
         />
       )}
       <View
@@ -375,6 +407,7 @@ const StreamingTabBar = ({
           );
         })}
       </View>
+    </View>
     </View>
   );
 };

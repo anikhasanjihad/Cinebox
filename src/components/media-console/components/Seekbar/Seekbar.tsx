@@ -248,7 +248,7 @@ export const Seekbar = ({
               borderLeftWidth: 12 * size,
               borderTopColor: 'transparent',
               borderBottomColor: 'transparent',
-              borderLeftColor: seekColor || '#FF4457',
+              borderLeftColor: seekColor || '#E50914',
             }}
             pointerEvents="none"
           />

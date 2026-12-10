@@ -3,7 +3,7 @@ export type SeedOption = {
   color: string;
 };
 
-export const DEFAULT_SEED = '#FF4457'; // Reel coral (matches the logo's play triangle)
+export const DEFAULT_SEED = '#E50914'; // OTT cinema red
 export const LEGACY_TERTIARY_BACKGROUND = '#1C1C1E';
 
 type HexColor = `#${string}`;
@@ -88,20 +88,20 @@ export const createCoherentAccentRoles = (seed: string) => {
  * one flat gray, which is what gives iOS lists and cards their depth.
  */
 export const IOS_DARK = {
-  background: '#0D0B14',
-  grouped: '#161320',
-  raised: '#1F1B2C',
-  fill: '#2A2539',
-  label: '#F4EFE6',
-  secondaryLabel: '#A8A2B8',
-  separator: '#2C2739',
-  chevron: '#6F6A82',
+  background: '#0B0B0B',
+  grouped: '#141414',
+  raised: '#1F1F1F',
+  fill: '#2B2B2B',
+  label: '#F5F5F5',
+  secondaryLabel: '#B3B3B3',
+  separator: '#2A2A2A',
+  chevron: '#737373',
 } as const;
 
 export const LEGACY_NEUTRAL_SURFACE_ROLES = {
   surface: IOS_DARK.grouped,
-  surfaceDim: '#0D0B14',
-  surfaceContainerLowest: '#09070F',
+  surfaceDim: '#0B0B0B',
+  surfaceContainerLowest: '#050505',
   surfaceContainerLow: IOS_DARK.grouped,
   surfaceContainer: IOS_DARK.grouped,
   surfaceContainerHigh: IOS_DARK.raised,
@@ -119,7 +119,7 @@ export const LEGACY_NEUTRAL_SURFACE_ROLES = {
  * full Material 3 palette, so every option yields usable contrast in dark mode.
  */
 export const M3_SEEDS: SeedOption[] = [
-  {name: 'Reel Coral', color: DEFAULT_SEED},
+  {name: 'Cinema Red', color: DEFAULT_SEED},
   {name: 'Gold', color: '#F2C46D'},
   {name: 'Mint', color: '#5FD6A4'},
   {name: 'Violet', color: '#9D8CFF'},

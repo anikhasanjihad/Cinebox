@@ -86,7 +86,7 @@ const ChannelCard = React.memo(
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: '#FF4457',
+              backgroundColor: '#E50914',
               borderRadius: 6,
               flexDirection: 'row',
               gap: 4,
