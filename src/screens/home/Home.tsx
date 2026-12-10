@@ -378,7 +378,7 @@ const Home = ({}: Props) => {
                     onOpenDrawer={openDrawer}
                   />
                   <ServerRow />
-                  {tmdbMode && tmdbApiKey ? (
+                  {!isTV && tmdbMode && tmdbApiKey ? (
                     <MoodReel apiKey={tmdbApiKey} />
                   ) : null}
                   {showContinueWatching && <ContinueWatching />}
@@ -386,6 +386,10 @@ const Home = ({}: Props) => {
               }
               ListFooterComponent={
                 <View className="pb-8">
+                  {/* TV: after the catalog rows, so the rows stay within reach of the D-pad. */}
+                  {isTV && !isLoading && tmdbMode && tmdbApiKey ? (
+                    <MoodReel apiKey={tmdbApiKey} />
+                  ) : null}
                   {errorComponent}
                   <View className="h-8" />
                 </View>
