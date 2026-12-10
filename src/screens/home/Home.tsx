@@ -127,6 +127,9 @@ const Home = ({}: Props) => {
     refetch,
   } = tmdbMode ? tmdbHome : providerHome;
   const homeScope = tmdbMode ? 'tmdb' : provider?.value;
+  // TMDB mode needs the key; server mode needs the loaded catalog rows.
+  const showMoodReel =
+    !isLoading && (tmdbMode || homeData.some(row => (row.Posts?.length ?? 0) > 0));
 
   useEffect(
     () => () => {
@@ -378,8 +381,11 @@ const Home = ({}: Props) => {
                     onOpenDrawer={openDrawer}
                   />
                   <ServerRow />
-                  {!isTV && tmdbMode && tmdbApiKey ? (
-                    <MoodReel apiKey={tmdbApiKey} />
+                  {!isTV && showMoodReel ? (
+                    <MoodReel
+                      apiKey={tmdbMode ? tmdbApiKey : undefined}
+                      rows={homeData}
+                    />
                   ) : null}
                   {showContinueWatching && <ContinueWatching />}
                 </>
@@ -387,8 +393,11 @@ const Home = ({}: Props) => {
               ListFooterComponent={
                 <View className="pb-8">
                   {/* TV: after the catalog rows, so the rows stay within reach of the D-pad. */}
-                  {isTV && !isLoading && tmdbMode && tmdbApiKey ? (
-                    <MoodReel apiKey={tmdbApiKey} />
+                  {isTV && showMoodReel ? (
+                    <MoodReel
+                      apiKey={tmdbMode ? tmdbApiKey : undefined}
+                      rows={homeData}
+                    />
                   ) : null}
                   {errorComponent}
                   <View className="h-8" />

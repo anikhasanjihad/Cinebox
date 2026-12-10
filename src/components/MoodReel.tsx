@@ -5,12 +5,14 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useQuery} from '@tanstack/react-query';
 import type {HomeStackParamList} from '../App';
 import type {Post} from '../lib/providers/types';
-import {openTmdbPost} from '../lib/tmdbHome';
+import {isTmdbLink, openTmdbPost} from '../lib/tmdbHome';
 import {
   MOODS,
   defaultMoodForNow,
   fetchMoodPosts,
   getMood,
+  poolFromRows,
+  type CatalogRow,
   type MoodId,
 } from '../lib/moodReel';
 import useContentStore from '../lib/zustand/contentStore';
@@ -42,10 +44,17 @@ const Triangle = ({size = 8, color}: {size?: number; color: string}) => (
 
 /**
  * Home section: pick a mood, get one "Tonight's Pick" and a row of matches,
- * or let "Surprise me" choose. Needs the admin's TMDB key; Home only renders
- * this in TMDB mode.
+ * or let "Surprise me" choose. With a TMDB key the matches come from TMDB.
+ * Without one (server mode) they come from the selected server's own catalog
+ * rows, passed in as `rows`.
  */
-const MoodReel = ({apiKey}: {apiKey: string}) => {
+const MoodReel = ({
+  apiKey,
+  rows,
+}: {
+  apiKey?: string;
+  rows?: CatalogRow[];
+}) => {
   const colors = useM3Colors();
   const navigation =
     useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
@@ -53,14 +62,24 @@ const MoodReel = ({apiKey}: {apiKey: string}) => {
   const [moodId, setMoodId] = useState<MoodId>(() => defaultMoodForNow());
   const mood = getMood(moodId);
 
-  const {data: posts = [], isLoading} = useQuery<Post[], Error>({
+  const useTmdb = !!apiKey;
+  const {data: tmdbPosts = [], isLoading: tmdbLoading} = useQuery<
+    Post[],
+    Error
+  >({
     queryKey: ['moodReel', apiKey, moodId],
-    queryFn: ({signal}) => fetchMoodPosts(apiKey, mood, signal),
+    queryFn: ({signal}) => fetchMoodPosts(apiKey as string, mood, signal),
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: 1,
-    enabled: !!apiKey,
+    enabled: useTmdb,
   });
+  const serverPosts = useMemo(
+    () => (useTmdb || !rows ? [] : poolFromRows(rows, mood)),
+    [useTmdb, rows, mood],
+  );
+  const posts = useTmdb ? tmdbPosts : serverPosts;
+  const isLoading = useTmdb ? tmdbLoading : false;
 
   // One pick per mood load, so it does not change on every re-render.
   const pick = useMemo(
@@ -74,9 +93,17 @@ const MoodReel = ({apiKey}: {apiKey: string}) => {
 
   const open = useCallback(
     (post: Post) => {
-      void openTmdbPost(navigation, post);
+      if (isTmdbLink(post.link)) {
+        void openTmdbPost(navigation, post);
+        return;
+      }
+      navigation.navigate('Info', {
+        link: post.link,
+        provider: post.provider || providerValue,
+        poster: post.image,
+      } as never);
     },
-    [navigation],
+    [navigation, providerValue],
   );
 
   // "Surprise me": the label flips through a few titles like a slot machine,
@@ -293,7 +320,7 @@ const MoodReel = ({apiKey}: {apiKey: string}) => {
         isLoading={isLoading}
         title={`${mood.label} Reel`}
         posts={rest}
-        filter={`tmdb:mood-${mood.id}`}
+        filter={useTmdb ? `tmdb:mood-${mood.id}` : 'recent'}
         providerValue={providerValue}
         scrollKey={`mood-${mood.id}`}
       />
