@@ -31,7 +31,10 @@ const shared = {
   bundle: true,
   format: /** @type {const} */ ('iife'),
   platform: /** @type {const} */ ('browser'),
-  target: 'es2020',
+  // es2017: Android TV boxes often ship an old System WebView that cannot parse
+  // newer syntax (?. ?? etc.); a parse error there leaves the sandbox dead and
+  // every provider call fails.
+  target: 'es2017',
   minify: true,
   write: false,
   legalComments: /** @type {const} */ ('none'),

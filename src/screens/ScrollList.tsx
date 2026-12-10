@@ -236,6 +236,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isEnd, setIsEnd] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string>('');
   const provider = useContentStore(state => state.provider);
   const [viewType, setViewType] = useState<number>(
     settingsStorage.getListViewType(),
@@ -322,6 +323,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
         .catch(error => {
           if (cancelled || signal.aborted || (error as any)?.name === 'AbortError') return;
           console.error('Error fetching posts:', error);
+          setLoadError(error instanceof Error ? error.message : String(error));
           setIsEnd(true);
         });
 
@@ -467,6 +469,13 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
               className="text-center text-m3-on-surface-variant">
               No Content Found
             </AppText>
+            {loadError ? (
+              <AppText
+                role="bodyMedium"
+                className="mt-2 px-6 text-center text-m3-on-surface-variant">
+                {loadError}
+              </AppText>
+            ) : null}
           </View>
         ) : null}
       </View>
